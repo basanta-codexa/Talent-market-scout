@@ -25,6 +25,7 @@ from talent_scout.models import (
     SalaryPeriod,
     SearchPlan,
 )
+from talent_scout.planning import build_plan, fallback_plan
 from talent_scout.settings import get_settings
 from talent_scout.search_agent import collect_postings
 from talent_scout.skills import extract_skills
@@ -108,19 +109,27 @@ def clarify(state: AgentState) -> dict:
 def plan(state: AgentState) -> dict:
     """Turn the (clarified) request into a concrete search plan."""
     request = state["request"]
-    # TODO(step 5): propose title variants, date range and currency properly.
+    clarifications = state.get("clarifications") or []
+    errors = list(state.get("errors") or [])
+
+    try:
+        search_plan = build_plan(request, clarifications)
+    except Exception as exc:
+        errors.append(
+            f"LLM planning failed; used the original request: {exc}"
+        )
+        search_plan = fallback_plan(request)
+
     return {
-        "search_plan": SearchPlan(
-            title_variants=[request.role],
-            location=request.location,
-            days_back=30,
-            target_postings=25,
-            currency=request.currency,
-        ),
+        "search_plan": search_plan,
         "postings": [],
         "sightings": {},
         "fetch_attempts": 0,
-        "status": "planned",
+        "errors": errors,
+        "status": (
+            f"planned {len(search_plan.title_variants)} variant(s) "
+            f"for {search_plan.location}"
+        ),
     }
 
 

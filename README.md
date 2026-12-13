@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 13 — provider fallback: Gemini stays the primary model, and every structured call (intake, skills, brief) automatically retries on Groq (`openai/gpt-oss-120b`) if the primary errors or returns malformed output. Verified live with both providers.
+Step 14 — the plan node now uses the clarification answers: Gemini (with Groq fallback) proposes 1–3 title variants ordered specific→broad, the most specific location, a look-back window and a target size, all normalised and clamped. So "Engineer, Texas" + "Software / Austin" becomes a *Software Engineer* search in *Austin, TX*.
 
 ### Layout
 
@@ -22,6 +22,7 @@ talent_scout/
 ├── settings.py     # env/.env config (LLM providers + Adzuna)
 ├── llm.py          # provider factory, structured_call with fallback, message_text
 ├── intake.py       # LLM clarity assessment + heuristic fallback
+├── planning.py     # LLM search plan built from request + clarification answers
 ├── analysis.py     # pure demand/compensation analysis helpers
 ├── skills.py       # batched LLM skills extraction + variant merging
 ├── brief.py        # LLM brief generation + deterministic run notes/fallback
