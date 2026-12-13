@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 6 — real Adzuna fetching wired into the `fetch` node: pagination, cross-attempt dedupe, broadening on retries, and graceful error handling (stub fallback when unconfigured). Analysis and brief are still stubs.
+Step 7 — Gemini LLM factory (`gemini-3.5-flash-lite`, configurable). Text and `with_structured_output(...)` both verified live. Next: real analysis and the structured brief.
 
 ### Layout
 
@@ -20,6 +20,7 @@ talent_scout/
 ├── nodes.py      # node functions + the two routers
 ├── graph.py      # StateGraph wiring and checkpointer
 ├── settings.py   # env/.env config (Gemini + Adzuna)
+├── llm.py        # Gemini client factory + message_text helper
 ├── demo.py       # interactive runner (shows the pause + retry loop)
 └── tools/
     └── jobs_api.py   # Adzuna client exposed as the @tool search_jobs

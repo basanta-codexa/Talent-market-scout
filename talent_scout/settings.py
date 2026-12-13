@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     )
 
     google_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     adzuna_app_id: str | None = None
     adzuna_app_key: str | None = None
