@@ -1,0 +1,38 @@
+# Talent Market Scout Agent
+
+A human-in-the-loop AI agent (LangGraph + LangChain) that turns a hiring request into an
+evidence-backed talent market brief: how many jobs are open, what they pay, which skills
+employers want, and how hard the role will be to hire.
+
+> Built for the Joveo Talent Agent technical assessment.
+
+## Status
+
+Step 1 — project skeleton + Python 3.13 virtual environment.
+
+## Setup
+
+```powershell
+# 1. Create & activate the virtual environment (Python 3.13)
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Configure secrets
+copy .env.example .env   # then fill in your keys
+```
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `GOOGLE_API_KEY` | Google Gemini API key (free tier) |
+| `ADZUNA_APP_ID` | Adzuna application id |
+| `ADZUNA_APP_KEY` | Adzuna application key |
+| `ADZUNA_COUNTRY` | Two-letter country code for Adzuna queries |
+
+## Known limitations
+
+_To be documented as the project develops._

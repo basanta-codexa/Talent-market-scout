@@ -1,0 +1,14 @@
+# --- Agent framework ---
+langgraph
+langchain
+langchain-core
+langchain-google-genai
+
+# --- Data, config & HTTP ---
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+
+# --- Dev / testing ---
+pytest
