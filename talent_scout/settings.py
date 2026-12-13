@@ -21,8 +21,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # Primary LLM provider: "gemini" or "groq".
+    llm_provider: str = "gemini"
     google_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-120b"
 
     adzuna_app_id: str | None = None
     adzuna_app_key: str | None = None

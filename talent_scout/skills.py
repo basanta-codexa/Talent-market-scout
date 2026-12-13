@@ -13,7 +13,7 @@ from collections.abc import Iterable, Iterator
 
 from pydantic import BaseModel, Field
 
-from talent_scout.llm import get_llm
+from talent_scout.llm import structured_call
 from talent_scout.models import Posting, SkillCount
 
 DEFAULT_BATCH_SIZE = 40
@@ -101,7 +101,6 @@ def extract_skills(
     if not postings:
         return [], 0
 
-    model = (llm or get_llm()).with_structured_output(SkillExtractionBatch)
     counter: Counter[str] = Counter()
     batches = list(_chunks(postings, max(1, batch_size)))
 
@@ -110,7 +109,8 @@ def extract_skills(
             f"[{index}] {_posting_text(posting)}"
             for index, posting in enumerate(batch)
         )
-        result = model.invoke(
+        result = structured_call(
+            SkillExtractionBatch,
             [
                 ("system", _SYSTEM_PROMPT),
                 (
@@ -118,7 +118,8 @@ def extract_skills(
                     f"Postings:\n\n{payload}\n\n"
                     "Return one item per posting index with its skills.",
                 ),
-            ]
+            ],
+            llm=llm,
         )
 
         counted_indices: set[int] = set()

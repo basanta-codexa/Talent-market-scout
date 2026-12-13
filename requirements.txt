@@ -6,6 +6,7 @@ langgraph==1.3.3
 langchain==1.6.0
 langchain-core==1.9.4
 langchain-google-genai==4.6.0
+langchain-groq==1.2.1
 
 # --- Data, config & HTTP ---
 pydantic==2.14.4

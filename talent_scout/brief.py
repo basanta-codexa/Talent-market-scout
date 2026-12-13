@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-from talent_scout.llm import get_llm
+from talent_scout.llm import structured_call
 from talent_scout.models import (
     Confidence,
     HiringOutlook,
@@ -111,14 +111,15 @@ def generate_brief(
     llm=None,
 ) -> MarketBrief:
     """Generate the brief with the LLM, then attach deterministic run notes."""
-    model = (llm or get_llm()).with_structured_output(BriefDraft)
     facts = build_facts(role, location, analysis)
 
-    draft = model.invoke(
+    draft = structured_call(
+        BriefDraft,
         [
             ("system", _SYSTEM_PROMPT),
             ("human", f"Facts:\n{facts}\n\nWrite the brief now."),
-        ]
+        ],
+        llm=llm,
     )
 
     # Guardrail: an insight cannot be supported by more postings than we analysed.

@@ -24,10 +24,10 @@ class _FakeStructured:
 
 class _FakeLLM:
     def __init__(self, batches):
-        self._batches = batches
+        self._structured = _FakeStructured(batches)
 
     def with_structured_output(self, _schema):
-        return _FakeStructured(self._batches)
+        return self._structured
 
 
 def _posting(i: int, **overrides) -> Posting:

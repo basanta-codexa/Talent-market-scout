@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 12 — the intake clarity check is now LLM-based: it decides whether a request is specific enough and returns 1–3 targeted questions, with a keyword heuristic as fallback. Blank/vague answers are recorded as "(no answer provided)" instead of breaking the run.
+Step 13 — provider fallback: Gemini stays the primary model, and every structured call (intake, skills, brief) automatically retries on Groq (`openai/gpt-oss-120b`) if the primary errors or returns malformed output. Verified live with both providers.
 
 ### Layout
 
@@ -19,8 +19,8 @@ talent_scout/
 ├── state.py        # AgentState TypedDict threaded through every graph node
 ├── nodes.py        # node functions + the two routers
 ├── graph.py        # StateGraph wiring and checkpointer
-├── settings.py     # env/.env config (Gemini + Adzuna)
-├── llm.py          # Gemini client factory + message_text helper
+├── settings.py     # env/.env config (LLM providers + Adzuna)
+├── llm.py          # provider factory, structured_call with fallback, message_text
 ├── intake.py       # LLM clarity assessment + heuristic fallback
 ├── analysis.py     # pure demand/compensation analysis helpers
 ├── skills.py       # batched LLM skills extraction + variant merging
@@ -68,7 +68,11 @@ copy .env.example .env   # then fill in your keys
 
 | Variable | Purpose |
 | --- | --- |
+| `LLM_PROVIDER` | Primary provider: `gemini` (default) or `groq` |
 | `GOOGLE_API_KEY` | Google Gemini API key (free tier) |
+| `GEMINI_MODEL` | Optional Gemini model override |
+| `GROQ_API_KEY` | Groq API key (second provider / automatic fallback) |
+| `GROQ_MODEL` | Optional Groq model override |
 | `ADZUNA_APP_ID` | Adzuna application id |
 | `ADZUNA_APP_KEY` | Adzuna application key |
 | `ADZUNA_COUNTRY` | Two-letter country code for Adzuna queries |

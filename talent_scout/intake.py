@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from talent_scout.llm import get_llm
+from talent_scout.llm import structured_call
 from talent_scout.models import Clarification, HiringRequest
 
 # Roles so broad that a search would otherwise return a mix of unrelated jobs.
@@ -62,13 +62,16 @@ def assess_request(
     llm=None,
 ) -> ClarificationPlan:
     """Ask the model whether clarification is needed, and normalise the answer."""
-    model = (llm or get_llm()).with_structured_output(ClarificationPlan)
     prompt = (
         f"Request:\n{_request_block(request)}\n\n"
         f"Prior clarification:\n{_prior_block(clarifications or [])}\n\n"
         "Decide whether to ask the user questions before searching."
     )
-    plan = model.invoke([("system", _SYSTEM_PROMPT), ("human", prompt)])
+    plan = structured_call(
+        ClarificationPlan,
+        [("system", _SYSTEM_PROMPT), ("human", prompt)],
+        llm=llm,
+    )
 
     questions = [q.strip() for q in plan.questions if q and q.strip()][:3]
     needs = plan.needs_clarification and bool(questions)
