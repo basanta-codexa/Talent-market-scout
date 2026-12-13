@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 3 — typed agent state and domain models defined (request → brief). Graph nodes come next.
+Step 4 — runnable graph skeleton: both conditional edges, `MemorySaver` checkpointer and the `interrupt()` pause. Nodes currently use synthetic stub data; real Adzuna + Gemini logic comes next.
 
 ### Layout
 
@@ -16,7 +16,23 @@ Step 3 — typed agent state and domain models defined (request → brief). Grap
 talent_scout/
 ├── __init__.py
 ├── models.py   # Pydantic domain models (request, postings, analysis, brief)
-└── state.py    # AgentState TypedDict threaded through every graph node
+├── state.py    # AgentState TypedDict threaded through every graph node
+├── nodes.py    # node functions + the two routers
+├── graph.py    # StateGraph wiring and checkpointer
+└── demo.py     # interactive runner (shows the pause + retry loop)
+```
+
+## Run the demo
+
+```powershell
+# Clear request: goes straight through
+python -m talent_scout.demo "Data Analyst, Bangalore"
+
+# Ambiguous request: pauses for clarification (answer interactively)
+python -m talent_scout.demo "Engineer, Texas"
+
+# Ambiguous request, scripted answers
+python -m talent_scout.demo "Engineer, Texas" --answers "Software engineering;Mid-level"
 ```
 
 ## Setup
