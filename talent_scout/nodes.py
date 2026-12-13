@@ -28,6 +28,7 @@ from talent_scout.models import (
     SearchPlan,
 )
 from talent_scout.settings import get_settings
+from talent_scout.skills import extract_skills
 from talent_scout.state import AgentState
 from talent_scout.tools.jobs_api import search_jobs
 
@@ -242,18 +243,34 @@ def route_after_fetch(state: AgentState) -> Literal["fetch", "analyze"]:
 # Step 4 — Analyse
 # --------------------------------------------------------------------------- #
 def analyze(state: AgentState) -> dict:
-    """Analyse postings for demand and compensation (skills arrive next step)."""
+    """Analyse demand, compensation and skills without failing the whole run."""
     postings = state.get("postings") or []
     plan_ = state["search_plan"]
     currency = plan_.currency or state["request"].currency
+    errors = list(state.get("errors") or [])
+
+    skills = []
+    batch_count = 1
+    if postings:
+        try:
+            skills, batch_count = extract_skills(postings)
+        except Exception as exc:
+            errors.append(
+                f"Skill extraction failed; continuing without skills: {exc}"
+            )
+
+    batch_count = max(1, batch_count)
     analysis = analyze_postings(
         postings,
         target_currency=currency,
         recent_days=plan_.days_back,
+        skills=skills,
+        batch_count=batch_count,
     )
     return {
         "analysis": analysis,
-        "status": f"analysed {len(postings)} postings",
+        "errors": errors,
+        "status": f"analysed {len(postings)} postings in {batch_count} batch(es)",
     }
 
 

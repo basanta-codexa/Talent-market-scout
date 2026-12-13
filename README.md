@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 8 — deterministic demand & compensation analysis: salaries annualised (hourly/daily/monthly), median + middle-50%, pay-disclosure share, recency and top employers. Skills extraction via LLM is next.
+Step 9 — LLM skills extraction via batched structured output, counted once per posting with spelling variants merged (e.g. Postgres → PostgreSQL). The `analyze` node now produces a full `MarketAnalysis` and degrades gracefully if the model fails.
 
 ### Layout
 
@@ -22,6 +22,7 @@ talent_scout/
 ├── settings.py   # env/.env config (Gemini + Adzuna)
 ├── llm.py        # Gemini client factory + message_text helper
 ├── analysis.py   # pure demand/compensation analysis helpers
+├── skills.py     # batched LLM skills extraction + variant merging
 ├── demo.py       # interactive runner (shows the pause + retry loop)
 └── tools/
     └── jobs_api.py   # Adzuna client exposed as the @tool search_jobs
