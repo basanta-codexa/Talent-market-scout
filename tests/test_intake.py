@@ -7,6 +7,7 @@ from talent_scout.intake import (
     ClarificationPlan,
     assess_request,
     heuristic_questions,
+    parse_request,
 )
 from talent_scout.models import Clarification, HiringRequest
 
@@ -75,6 +76,15 @@ def test_heuristic_questions():
         )
         == []
     )
+
+
+def test_parse_request_splits_role_and_location():
+    request = parse_request("Data Analyst, Bangalore")
+    assert request.role == "Data Analyst"
+    assert request.location == "Bangalore"
+
+    fallback = parse_request("Data Analyst")
+    assert fallback.location == "Unspecified"
 
 
 def test_apply_answers_fills_blank_and_missing():

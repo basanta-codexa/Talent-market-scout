@@ -1,0 +1,218 @@
+{
+  "sample": "clear_data_analyst_bangalore",
+  "generated_on": "2026-12-13",
+  "request": {
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "seniority": null,
+    "work_mode": "unspecified",
+    "currency": null,
+    "extra_details": null
+  },
+  "clarifications": [],
+  "search_plan": {
+    "title_variants": [
+      "Data Analyst"
+    ],
+    "location": "Bangalore",
+    "days_back": 30,
+    "target_postings": 50,
+    "currency": "INR"
+  },
+  "analysis": {
+    "demand": {
+      "total_postings": 50,
+      "recent_postings": 50,
+      "top_employers": [
+        {
+          "employer": "Natwest Group",
+          "count": 3
+        },
+        {
+          "employer": "Infosys Limited",
+          "count": 2
+        },
+        {
+          "employer": "Novo Nordisk",
+          "count": 2
+        },
+        {
+          "employer": "BlackRock",
+          "count": 2
+        },
+        {
+          "employer": "Kadel Labs",
+          "count": 2
+        }
+      ]
+    },
+    "compensation": {
+      "currency": "INR",
+      "period": "year",
+      "median": 1575000.0,
+      "p25": 1132500.0,
+      "p75": 1737500.0,
+      "disclosed_share": 0.08,
+      "sample_size": 4
+    },
+    "skills": [
+      {
+        "skill": "SQL",
+        "count": 5
+      },
+      {
+        "skill": "Python",
+        "count": 5
+      },
+      {
+        "skill": "PySpark",
+        "count": 4
+      },
+      {
+        "skill": "Power BI",
+        "count": 3
+      },
+      {
+        "skill": "AWS",
+        "count": 2
+      },
+      {
+        "skill": "Azure Databricks",
+        "count": 2
+      },
+      {
+        "skill": "Oracle Cloud Infrastructure",
+        "count": 1
+      },
+      {
+        "skill": "Exadata",
+        "count": 1
+      },
+      {
+        "skill": "OCI Data Flow",
+        "count": 1
+      },
+      {
+        "skill": "Apache Iceberg",
+        "count": 1
+      },
+      {
+        "skill": "PL/SQL",
+        "count": 1
+      },
+      {
+        "skill": "SAS",
+        "count": 1
+      },
+      {
+        "skill": "Reltio",
+        "count": 1
+      },
+      {
+        "skill": "Quantexa",
+        "count": 1
+      },
+      {
+        "skill": "Denodo",
+        "count": 1
+      },
+      {
+        "skill": "Excel",
+        "count": 1
+      },
+      {
+        "skill": "Azure Data Factory",
+        "count": 1
+      },
+      {
+        "skill": "Microsoft SQL Server",
+        "count": 1
+      },
+      {
+        "skill": "Databricks",
+        "count": 1
+      },
+      {
+        "skill": "Snowflake",
+        "count": 1
+      },
+      {
+        "skill": "dbt",
+        "count": 1
+      },
+      {
+        "skill": "Apache Spark",
+        "count": 1
+      },
+      {
+        "skill": "Salesforce",
+        "count": 1
+      },
+      {
+        "skill": "Informatica",
+        "count": 1
+      },
+      {
+        "skill": "SAP IBP",
+        "count": 1
+      }
+    ],
+    "postings_analyzed": 50,
+    "batch_count": 2
+  },
+  "brief": {
+    "summary": "Analysis of 50 Data Analyst postings in Bangalore shows a median annual salary of 1,575,000 INR, with SQL and Python being the most frequently cited technical skills.",
+    "insights": [
+      {
+        "statement": "SQL and Python are the top requested skills, appearing in 5 postings each.",
+        "confidence": "high",
+        "supporting_postings": 5
+      },
+      {
+        "statement": "PySpark is a prominent skill requirement, cited in 4 postings.",
+        "confidence": "medium",
+        "supporting_postings": 4
+      },
+      {
+        "statement": "Power BI is requested across 3 postings.",
+        "confidence": "medium",
+        "supporting_postings": 3
+      }
+    ],
+    "recommendations": {
+      "suggested_title": "Data Analyst",
+      "salary_band": "1,132,500 - 1,737,500 INR",
+      "top_skills": [
+        "SQL",
+        "Python",
+        "PySpark",
+        "Power BI"
+      ]
+    },
+    "hiring_outlook": "Competitive",
+    "outlook_reason": "Only 8 percent of postings disclose pay, reflecting a competitive market with limited salary transparency.",
+    "run_notes": {
+      "questions_asked": [],
+      "answers_given": [],
+      "postings_analyzed": 50,
+      "assumptions": [
+        "Skills are counted once per posting; spelling variants are merged.",
+        "Salaries are annualised and reported in INR.",
+        "Postings were analysed in 2 batches."
+      ]
+    }
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": [],
+    "postings_analyzed": 50,
+    "assumptions": [
+      "Skills are counted once per posting; spelling variants are merged.",
+      "Salaries are annualised and reported in INR.",
+      "Postings were analysed in 2 batches."
+    ]
+  },
+  "fetch_attempts": 1,
+  "status": "briefed",
+  "errors": []
+}

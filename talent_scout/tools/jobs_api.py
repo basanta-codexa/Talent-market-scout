@@ -7,6 +7,7 @@ the tool so they can be tested with a mocked HTTP transport and no API key.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Any
 
@@ -39,6 +40,79 @@ CURRENCY_BY_COUNTRY: dict[str, str] = {
     "za": "ZAR",
     "mx": "MXN",
 }
+
+# Adzuna is queried per country endpoint, so the location text decides which
+# one to use. Only distinctive place names are listed; ambiguous short codes
+# (e.g. "IN" for Indiana) are deliberately avoided.
+_COUNTRY_HINTS: dict[str, tuple[str, ...]] = {
+    "us": (
+        "united states", "usa", "u s a", "texas", "california", "new york",
+        "florida", "illinois", "massachusetts", "colorado", "arizona",
+        "north carolina", "new jersey", "pennsylvania", "ohio", "michigan",
+        "oregon", "tennessee", "virginia", "maryland", "minnesota",
+        "missouri", "wisconsin", "alabama", "louisiana", "kentucky",
+        "oklahoma", "connecticut", "utah", "nevada", "iowa", "arkansas",
+        "mississippi", "kansas", "new mexico", "nebraska", "idaho", "hawaii",
+        "new hampshire", "maine", "montana", "rhode island", "delaware",
+        "south dakota", "north dakota", "alaska", "vermont", "wyoming",
+        "washington", "georgia", "austin", "dallas", "houston",
+        "san antonio", "new york city", "nyc", "san francisco", "seattle",
+        "boston", "chicago", "los angeles", "atlanta", "denver", "miami",
+        "phoenix", "philadelphia", "san diego", "san jose", "detroit",
+        "minneapolis", "portland", "salt lake city", "nashville",
+    ),
+    "gb": (
+        "united kingdom", "uk", "england", "scotland", "wales",
+        "northern ireland", "london", "manchester", "leeds", "glasgow",
+        "edinburgh", "bristol", "liverpool", "sheffield", "newcastle",
+        "cardiff", "belfast",
+    ),
+    "ca": (
+        "canada", "toronto", "vancouver", "montreal", "calgary", "ottawa",
+        "edmonton", "quebec", "winnipeg",
+    ),
+    "au": (
+        "australia", "sydney", "melbourne", "brisbane", "perth", "adelaide",
+        "canberra", "hobart", "darwin",
+    ),
+    "de": (
+        "germany", "berlin", "munich", "frankfurt", "hamburg", "cologne",
+        "stuttgart",
+    ),
+    "fr": ("france", "paris", "lyon", "marseille", "toulouse"),
+    "nl": (
+        "netherlands", "amsterdam", "rotterdam", "utrecht", "the hague",
+        "eindhoven",
+    ),
+    "sg": ("singapore",),
+    "nz": ("new zealand", "auckland", "wellington", "christchurch"),
+    "in": (
+        "india", "bangalore", "bengaluru", "mumbai", "delhi", "new delhi",
+        "gurgaon", "gurugram", "noida", "hyderabad", "pune", "chennai",
+        "kolkata", "ahmedabad", "jaipur", "kochi", "coimbatore", "chandigarh",
+        "indore", "lucknow",
+    ),
+}
+
+
+def infer_country(location: str, default: str = "in") -> str:
+    """Infer an Adzuna country code from a free-text location."""
+    words = " ".join(re.findall(r"[a-z]+", (location or "").lower()))
+    haystack = f" {words} "
+    for country, hints in _COUNTRY_HINTS.items():
+        if any(f" {hint} " in haystack for hint in hints):
+            return country
+    return default.strip().lower()
+
+
+def resolve_country(
+    location: str, requested: str | None, default: str = "in"
+) -> str:
+    """Use a valid 2-letter request, otherwise infer from the location."""
+    candidate = (requested or "").strip()
+    if re.fullmatch(r"[A-Za-z]{2}", candidate):
+        return candidate.lower()
+    return infer_country(location, default)
 
 
 def _parse_created(value: Any) -> str | None:
@@ -118,15 +192,18 @@ def search_jobs(
     results_per_page: int = 50,
     max_days_old: int = 30,
     page: int = 1,
+    country: str | None = None,
 ) -> list[dict]:
     """Search real job postings on Adzuna.
 
     Args:
         query: Job title or keywords to search for, e.g. "Data Analyst".
-        location: Where to search, e.g. "Bangalore".
+        location: Where to search, e.g. "Bangalore" or "Austin, TX".
         results_per_page: How many postings to return (1-50).
         max_days_old: Only include postings newer than this many days.
         page: Result page to fetch (1-based).
+        country: Optional two-letter Adzuna country code. Inferred from the
+            location when omitted or invalid.
 
     Returns:
         A list of normalised postings (title, company, location, salary, ...).
@@ -139,7 +216,9 @@ def search_jobs(
     return _search(
         app_id=settings.adzuna_app_id,
         app_key=settings.adzuna_app_key,
-        country=settings.adzuna_country,
+        country=resolve_country(
+            location, country, default=settings.adzuna_country
+        ),
         query=query,
         location=location,
         results_per_page=results_per_page,

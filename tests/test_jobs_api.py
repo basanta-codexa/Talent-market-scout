@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import httpx
 import pytest
 
-from talent_scout.tools.jobs_api import _normalize, _search
+from talent_scout.tools import jobs_api
+from talent_scout.tools.jobs_api import (
+    _normalize,
+    _search,
+    infer_country,
+    resolve_country,
+    search_jobs,
+)
 
 
 def _mock_client(payload: dict, captured: dict | None = None) -> httpx.Client:
@@ -109,3 +118,59 @@ def test_results_per_page_is_clamped_to_50() -> None:
     finally:
         client.close()
     assert "results_per_page=50" in captured["url"]
+
+
+def test_infer_country_from_location() -> None:
+    assert infer_country("Austin, TX", default="in") == "us"
+    assert infer_country("Texas, United States", default="in") == "us"
+    assert infer_country("Bangalore, India", default="gb") == "in"
+    assert infer_country("London", default="in") == "gb"
+    assert infer_country("Toronto, Canada", default="in") == "ca"
+    assert infer_country("Remote", default="in") == "in"
+
+
+def test_resolve_country_prefers_valid_explicit_code() -> None:
+    assert resolve_country("Austin, TX", "gb", default="in") == "gb"
+    assert resolve_country("Austin, TX", "Texas", default="in") == "us"
+    assert resolve_country("Austin, TX", None, default="in") == "us"
+
+
+def _settings() -> SimpleNamespace:
+    return SimpleNamespace(
+        adzuna_configured=True,
+        adzuna_app_id="id",
+        adzuna_app_key="key",
+        adzuna_country="in",
+    )
+
+
+def test_search_tool_infers_country_endpoint(monkeypatch) -> None:
+    captured: dict = {}
+
+    def fake_search(**kwargs):
+        captured.update(kwargs)
+        return []
+
+    monkeypatch.setattr(jobs_api, "_search", fake_search)
+    monkeypatch.setattr(jobs_api, "get_settings", _settings)
+
+    search_jobs.invoke({"query": "Engineer", "location": "Austin, TX"})
+
+    assert captured["country"] == "us"
+
+
+def test_search_tool_honours_explicit_country(monkeypatch) -> None:
+    captured: dict = {}
+
+    def fake_search(**kwargs):
+        captured.update(kwargs)
+        return []
+
+    monkeypatch.setattr(jobs_api, "_search", fake_search)
+    monkeypatch.setattr(jobs_api, "get_settings", _settings)
+
+    search_jobs.invoke(
+        {"query": "Engineer", "location": "Austin, TX", "country": "GB"}
+    )
+
+    assert captured["country"] == "gb"

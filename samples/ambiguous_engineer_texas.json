@@ -1,0 +1,248 @@
+{
+  "sample": "ambiguous_engineer_texas",
+  "generated_on": "2026-12-13",
+  "request": {
+    "role": "Engineer",
+    "location": "Texas",
+    "seniority": null,
+    "work_mode": "unspecified",
+    "currency": null,
+    "extra_details": null
+  },
+  "clarifications": [
+    {
+      "question": "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+      "answer": "Software engineer"
+    },
+    {
+      "question": "Which city or region in Texas would you like to search in?",
+      "answer": "Austin"
+    },
+    {
+      "question": "What seniority level are you targeting, such as Junior, Mid-level, or Senior?",
+      "answer": "(no answer provided)"
+    }
+  ],
+  "search_plan": {
+    "title_variants": [
+      "Software Engineer",
+      "Software Developer",
+      "Engineer"
+    ],
+    "location": "Austin, Texas",
+    "days_back": 30,
+    "target_postings": 50,
+    "currency": "USD"
+  },
+  "analysis": {
+    "demand": {
+      "total_postings": 50,
+      "recent_postings": 50,
+      "top_employers": [
+        {
+          "employer": "Oracle",
+          "count": 11
+        },
+        {
+          "employer": "Amazon",
+          "count": 5
+        },
+        {
+          "employer": "Google",
+          "count": 3
+        },
+        {
+          "employer": "Deloitte",
+          "count": 3
+        },
+        {
+          "employer": "IBM",
+          "count": 2
+        }
+      ]
+    },
+    "compensation": {
+      "currency": "USD",
+      "period": "year",
+      "median": 167752.8,
+      "p25": 135472.9925,
+      "p75": 197088.73249999998,
+      "disclosed_share": 1.0,
+      "sample_size": 50
+    },
+    "skills": [
+      {
+        "skill": "React",
+        "count": 2
+      },
+      {
+        "skill": "Java",
+        "count": 2
+      },
+      {
+        "skill": "AWS",
+        "count": 2
+      },
+      {
+        "skill": "Kubernetes",
+        "count": 1
+      },
+      {
+        "skill": "Red Hat",
+        "count": 1
+      },
+      {
+        "skill": "Kafka",
+        "count": 1
+      },
+      {
+        "skill": "PostgreSQL",
+        "count": 1
+      },
+      {
+        "skill": "Node.js",
+        "count": 1
+      },
+      {
+        "skill": ".NET",
+        "count": 1
+      },
+      {
+        "skill": "Splunk",
+        "count": 1
+      },
+      {
+        "skill": "Python",
+        "count": 1
+      },
+      {
+        "skill": "JavaScript",
+        "count": 1
+      },
+      {
+        "skill": "SonarQube",
+        "count": 1
+      },
+      {
+        "skill": "Agile",
+        "count": 1
+      },
+      {
+        "skill": "PMP",
+        "count": 1
+      },
+      {
+        "skill": "BICSI",
+        "count": 1
+      },
+      {
+        "skill": "CCIE",
+        "count": 1
+      },
+      {
+        "skill": "RCDD",
+        "count": 1
+      },
+      {
+        "skill": "CCNP",
+        "count": 1
+      },
+      {
+        "skill": "Scrum",
+        "count": 1
+      },
+      {
+        "skill": "Terraform",
+        "count": 1
+      },
+      {
+        "skill": "Amazon Web Services",
+        "count": 1
+      },
+      {
+        "skill": "API Testing",
+        "count": 1
+      },
+      {
+        "skill": "C++",
+        "count": 1
+      },
+      {
+        "skill": "Generative AI",
+        "count": 1
+      }
+    ],
+    "postings_analyzed": 50,
+    "batch_count": 2
+  },
+  "brief": {
+    "summary": "Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the top hiring employer, with 100% pay transparency and a median annual salary of 167,753 USD.",
+    "insights": [
+      {
+        "statement": "Oracle is the leading employer for Software Engineer roles in this market, representing 11 postings.",
+        "confidence": "high",
+        "supporting_postings": 11
+      },
+      {
+        "statement": "Amazon represents 5 of the analyzed postings, making it the second most active employer.",
+        "confidence": "medium",
+        "supporting_postings": 5
+      },
+      {
+        "statement": "React, Java, and AWS are among the top mentioned skills, each appearing in 2 postings.",
+        "confidence": "low",
+        "supporting_postings": 2
+      }
+    ],
+    "recommendations": {
+      "suggested_title": "Software Engineer",
+      "salary_band": "135,473 - 197,089 USD per year",
+      "top_skills": [
+        "React",
+        "Java",
+        "AWS"
+      ]
+    },
+    "hiring_outlook": "Competitive",
+    "outlook_reason": "Multiple major tech employers like Oracle and Amazon are actively hiring with 100% pay transparency across the sample.",
+    "run_notes": {
+      "questions_asked": [
+        "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+        "Which city or region in Texas would you like to search in?",
+        "What seniority level are you targeting, such as Junior, Mid-level, or Senior?"
+      ],
+      "answers_given": [
+        "Software engineer",
+        "Austin",
+        "(no answer provided)"
+      ],
+      "postings_analyzed": 50,
+      "assumptions": [
+        "Skills are counted once per posting; spelling variants are merged.",
+        "Salaries are annualised and reported in USD.",
+        "Postings were analysed in 2 batches."
+      ]
+    }
+  },
+  "run_notes": {
+    "questions_asked": [
+      "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+      "Which city or region in Texas would you like to search in?",
+      "What seniority level are you targeting, such as Junior, Mid-level, or Senior?"
+    ],
+    "answers_given": [
+      "Software engineer",
+      "Austin",
+      "(no answer provided)"
+    ],
+    "postings_analyzed": 50,
+    "assumptions": [
+      "Skills are counted once per posting; spelling variants are merged.",
+      "Salaries are annualised and reported in USD.",
+      "Postings were analysed in 2 batches."
+    ]
+  },
+  "fetch_attempts": 1,
+  "status": "briefed",
+  "errors": []
+}

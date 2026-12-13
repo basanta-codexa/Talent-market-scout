@@ -320,12 +320,17 @@ def brief(state: AgentState) -> dict:
         target=plan_.target_postings,
         analysis=analysis,
     )
+    # The brief describes what was actually searched, not the raw request: after
+    # clarification, "Engineer, Texas" may have become "Software Engineer" in
+    # "Austin, Texas".
+    role = plan_.title_variants[0] if plan_.title_variants else request.role
+    location = plan_.location or request.location
     errors = list(state.get("errors") or [])
 
     try:
         market_brief = generate_brief(
-            role=request.role,
-            location=request.location,
+            role=role,
+            location=location,
             analysis=analysis,
             questions=questions,
             answers=answers,
@@ -334,8 +339,8 @@ def brief(state: AgentState) -> dict:
     except Exception as exc:
         errors.append(f"Brief generation failed; used factual fallback: {exc}")
         market_brief = fallback_brief(
-            role=request.role,
-            location=request.location,
+            role=role,
+            location=location,
             analysis=analysis,
             questions=questions,
             answers=answers,

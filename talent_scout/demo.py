@@ -18,15 +18,7 @@ import argparse
 from langgraph.types import Command
 
 from talent_scout.graph import build_graph
-from talent_scout.models import HiringRequest
-
-
-def _parse_request(text: str) -> HiringRequest:
-    if "," in text:
-        role, location = (part.strip() for part in text.split(",", 1))
-    else:
-        role, location = text.strip(), "Unspecified"
-    return HiringRequest(role=role, location=location)
+from talent_scout.intake import parse_request
 
 
 def main() -> None:
@@ -44,7 +36,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    request = _parse_request(args.request)
+    request = parse_request(args.request)
     graph = build_graph()
     config = {"configurable": {"thread_id": "demo"}}
 

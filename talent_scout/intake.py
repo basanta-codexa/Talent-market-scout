@@ -33,6 +33,15 @@ class ClarificationPlan(BaseModel):
     reasoning: str = ""
 
 
+def parse_request(text: str) -> HiringRequest:
+    """Parse a simple ``"Role, Location"`` string (used by the CLI/demo)."""
+    if "," in text:
+        role, location = (part.strip() for part in text.split(",", 1))
+    else:
+        role, location = text.strip(), "Unspecified"
+    return HiringRequest(role=role, location=location)
+
+
 def _prior_block(clarifications: list[Clarification]) -> str:
     if not clarifications:
         return "(none)"
