@@ -59,7 +59,18 @@ def main() -> None:
         state = graph.invoke(Command(resume=answers), config)
 
     brief = state["brief"]
+    plan = state["search_plan"]
+    analysis = state["analysis"]
+
     print("\n" + "=" * 64)
+    print(f"Search plan: {', '.join(plan.title_variants)} in {plan.location}")
+    print(f"Postings analysed: {analysis.postings_analyzed}")
+    clarifications = state.get("clarifications") or []
+    if clarifications:
+        print("Clarifications on record:")
+        for item in clarifications:
+            print(f"  Q: {item.question}")
+            print(f"  A: {item.answer}")
     print(f"Summary:  {brief.summary}")
     print(f"Outlook:  {brief.hiring_outlook.value} - {brief.outlook_reason}")
     for insight in brief.insights:

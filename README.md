@@ -6,6 +6,8 @@ employers want, and how hard the role will be to hire.
 
 > Built for the Joveo Talent Agent technical assessment.
 
+**Submission docs:** [one-page write-up](WRITEUP.md) · [demo walkthrough script](DEMO.md)
+
 ## Sample outputs
 
 Two complete runs live in [`samples/`](samples/), each as a machine-readable JSON record

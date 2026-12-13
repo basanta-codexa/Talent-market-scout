@@ -1,0 +1,74 @@
+# Talent Market Scout — Write-up
+
+## Architecture
+
+The agent is an explicit LangGraph `StateGraph` with six nodes:
+
+```
+START → intake ─┬─ clarify ─┐
+                └─ plan ────┴→ fetch ─┬─ fetch (broaden, max 2)
+                                       └─ analyze → brief → END
+```
+
+`AgentState` is a `TypedDict` of Pydantic models: `request`, `clarifications`,
+`search_plan`, `postings`, `sightings`, `fetch_attempts`, `analysis`, `brief`,
+`run_notes`, `errors`, `status`. One object is threaded through every node, and each node
+returns only the keys it changes. Pydantic validates values before they enter the
+checkpoint, so a malformed posting or brief fails at the boundary instead of spreading.
+
+Routing is computed from the data, not stored flags. `route_after_intake` asks whether
+there are unanswered questions; `route_after_fetch` compares the posting count with the
+target and the retry count with the hard cap of two. This keeps decisions reviewable in
+`graph.py`/`nodes.py` and impossible to desynchronise from state.
+
+The split between model and code is deliberate. The LLM handles judgement: clarity,
+search planning, skill extraction and brief narrative. Deterministic code handles
+correctness: salary annualisation, quartiles, pay-disclosure share, recency, employer
+counts, deduplication, "count a skill once per posting", and the run notes. The jobs API is
+a real `@tool` bound with `bind_tools`; the model chooses the first attempt's tool calls
+(capped at two). Retries and fallbacks are deterministic so a bad plan cannot exhaust the
+limited Adzuna quota.
+
+## Human-in-the-loop
+
+`intake` asks the model whether the request is specific enough and, if not, for 1–3
+targeted questions. `clarify` calls `interrupt({...})`, which suspends the graph. A
+`MemorySaver` checkpointer pins the paused run to its `thread_id`; the demo resumes it with
+`Command(resume=answers)`, and the same node continues from where it stopped. Answers are
+written back in order; blanks become `(no answer provided)` instead of `None`, so vague
+answers cannot break later steps. `plan` consumes the answered questions: "Engineer,
+Texas" plus "Software engineer / Austin" becomes a *Software Engineer* search in *Austin,
+Texas*. If the request is clear, the conditional edge skips the pause entirely.
+
+## Failure modes
+
+- **Skills are undercounted.** Adzuna's search endpoint returns truncated descriptions, so
+  many postings expose no usable skill text. Counts show emphasis, not true prevalence;
+  the clear sample's top skill appears in only 5 of 50 postings. The brief lowers
+  confidence when evidence is thin.
+- **Compensation is directional.** Only 4 of 50 postings in the clear sample disclosed a
+  usable salary. Annualisation assumes full-time conventions (2,080 hours, 260 days),
+  ignores bonuses/equity and does not convert currencies; mismatched currencies are
+  excluded rather than mixed.
+- **Country selection is heuristic.** `search_jobs` infers the Adzuna endpoint from
+  location text. Common cities, states and countries work; unknown or ambiguous places
+  fall back to `ADZUNA_COUNTRY` and can hit the wrong market.
+- **Deduplication is by Adzuna ID only.** The same role cross-posted by several agencies
+  keeps separate IDs, which can inflate volume and employer counts.
+- **Model variance and resilience limits.** Question and prose wording change between
+  runs; confidence thresholds are heuristics. LLM failures fall back to a second provider
+  or a factual brief, but there is no exponential backoff/queue for sustained 429s, and
+  tool-calling has no fallback provider. `MemorySaver` is in-process, so paused runs are
+  lost on restart.
+
+## What's next
+
+First, a second pause to approve or edit the plan before fetching (the highest-value
+recommended item). Then a small web UI and a deployed link; `Send`-based parallel skill
+batches; a durable checkpointer plus a LangGraph `Store` for preferences such as currency.
+For evidence quality I would fetch fuller job descriptions, detect salary periods from ad
+text, add FX conversion and fuzzy cross-publisher deduplication, and attach posting IDs to
+each insight so every number is click-through traceable. Finally, a golden-set evaluation
+harness with schema and coverage assertions would make prompt changes safe.
+
+The repository has 82 offline tests and two live sample runs in `samples/`.
