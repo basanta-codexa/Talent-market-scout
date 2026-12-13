@@ -25,6 +25,7 @@ from talent_scout.models import (
     SearchPlan,
 )
 from talent_scout.settings import get_settings
+from talent_scout.search_agent import collect_postings
 from talent_scout.skills import extract_skills
 from talent_scout.state import AgentState
 from talent_scout.tools.jobs_api import search_jobs
@@ -196,10 +197,24 @@ def fetch(state: AgentState) -> dict:
     errors = list(state.get("errors") or [])
 
     if get_settings().adzuna_configured:
-        new_postings, fetch_errors = _search_postings(
-            plan_, attempt, remaining=plan_.target_postings - len(postings)
-        )
-        errors.extend(fetch_errors)
+        new_postings: list[Posting] = []
+        if attempt == 0:
+            # First attempt: let the model decide the tool calls.
+            try:
+                new_postings, agent_errors = collect_postings(plan_)
+                errors.extend(agent_errors)
+            except Exception as exc:
+                errors.append(
+                    f"Model-driven search failed; using direct search: {exc}"
+                )
+
+        if not new_postings:
+            # Fallback, and the broadening path for retries, is deterministic.
+            fallback_postings, fetch_errors = _search_postings(
+                plan_, attempt, remaining=plan_.target_postings - len(postings)
+            )
+            errors.extend(fetch_errors)
+            new_postings = fallback_postings
     else:
         new_postings = _stub_postings(plan_, attempt)
         errors.append(

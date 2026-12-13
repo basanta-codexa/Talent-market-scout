@@ -8,25 +8,26 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 10 — structured market brief via Gemini `with_structured_output` (typed, not text-parsed), with deterministic run notes, insight-count clamping, and a factual fallback if the model call fails.
+Step 11 — model-driven tool calling: `search_jobs` is bound to Gemini via `bind_tools`, the model chooses the queries, and the first fetch attempt executes its tool calls (retries stay deterministic to protect the Adzuna quota). A direct search remains the fallback.
 
 ### Layout
 
 ```
 talent_scout/
 ├── __init__.py
-├── models.py     # Pydantic domain models (request, postings, analysis, brief)
-├── state.py      # AgentState TypedDict threaded through every graph node
-├── nodes.py      # node functions + the two routers
-├── graph.py      # StateGraph wiring and checkpointer
-├── settings.py   # env/.env config (Gemini + Adzuna)
-├── llm.py        # Gemini client factory + message_text helper
-├── analysis.py   # pure demand/compensation analysis helpers
-├── skills.py     # batched LLM skills extraction + variant merging
-├── brief.py      # LLM brief generation + deterministic run notes/fallback
-├── demo.py       # interactive runner (shows the pause + retry loop)
+├── models.py       # Pydantic domain models (request, postings, analysis, brief)
+├── state.py        # AgentState TypedDict threaded through every graph node
+├── nodes.py        # node functions + the two routers
+├── graph.py        # StateGraph wiring and checkpointer
+├── settings.py     # env/.env config (Gemini + Adzuna)
+├── llm.py          # Gemini client factory + message_text helper
+├── analysis.py     # pure demand/compensation analysis helpers
+├── skills.py       # batched LLM skills extraction + variant merging
+├── brief.py        # LLM brief generation + deterministic run notes/fallback
+├── search_agent.py # model-driven tool calling against search_jobs
+├── demo.py         # interactive runner (shows the pause + retry loop)
 └── tools/
-    └── jobs_api.py   # Adzuna client exposed as the @tool search_jobs
+    └── jobs_api.py     # Adzuna client exposed as the @tool search_jobs
 ```
 
 ## Run the demo

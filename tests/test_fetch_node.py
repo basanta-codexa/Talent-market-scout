@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from talent_scout import nodes
-from talent_scout.models import SearchPlan
+from talent_scout.models import Posting, SearchPlan
 
 
 class FakeTool:
@@ -59,6 +59,9 @@ def _configured(monkeypatch):
     monkeypatch.setattr(
         nodes, "get_settings", lambda: SimpleNamespace(adzuna_configured=True)
     )
+    # Default: model-driven search returns nothing, so tests exercise the
+    # deterministic fallback path unless they opt in to the agent.
+    monkeypatch.setattr(nodes, "collect_postings", lambda plan: ([], []))
 
 
 def test_fetch_stores_postings_and_increments(monkeypatch):
@@ -132,3 +135,27 @@ def test_fetch_falls_back_to_stub_when_unconfigured(monkeypatch):
     assert len(out["postings"]) == 3
     assert all(p.source == "stub" for p in out["postings"])
     assert any("not configured" in error for error in out["errors"])
+
+
+def test_fetch_uses_model_driven_search_on_first_attempt(monkeypatch):
+    posting = Posting(id="model-1", title="Data Analyst")
+    monkeypatch.setattr(nodes, "collect_postings", lambda plan: ([posting], []))
+    tool = FakeTool({"default": [_row(1)]})
+    monkeypatch.setattr(nodes, "search_jobs", tool)
+
+    out = nodes.fetch({"search_plan": _plan(target=10)})
+
+    assert [p.id for p in out["postings"]] == ["model-1"]
+    assert tool.calls == []  # deterministic search was not needed
+
+
+def test_fetch_surfaces_model_search_errors_and_falls_back(monkeypatch):
+    monkeypatch.setattr(
+        nodes, "collect_postings", lambda plan: ([], ["tool exploded"])
+    )
+    monkeypatch.setattr(nodes, "search_jobs", FakeTool({"default": [_row(1)]}))
+
+    out = nodes.fetch({"search_plan": _plan(target=10)})
+
+    assert any("tool exploded" in error for error in out["errors"])
+    assert [p.id for p in out["postings"]] == ["1"]  # deterministic fallback
