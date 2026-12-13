@@ -8,7 +8,16 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 1 — project skeleton + Python 3.13 virtual environment.
+Step 3 — typed agent state and domain models defined (request → brief). Graph nodes come next.
+
+### Layout
+
+```
+talent_scout/
+├── __init__.py
+├── models.py   # Pydantic domain models (request, postings, analysis, brief)
+└── state.py    # AgentState TypedDict threaded through every graph node
+```
 
 ## Setup
 
