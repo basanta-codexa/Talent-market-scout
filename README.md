@@ -8,18 +8,21 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 4 — runnable graph skeleton: both conditional edges, `MemorySaver` checkpointer and the `interrupt()` pause. Nodes currently use synthetic stub data; real Adzuna + Gemini logic comes next.
+Step 5 — settings + the Adzuna `search_jobs` LangChain tool (mock-tested). The fetch node still uses stub data; wiring the real search in is next.
 
 ### Layout
 
 ```
 talent_scout/
 ├── __init__.py
-├── models.py   # Pydantic domain models (request, postings, analysis, brief)
-├── state.py    # AgentState TypedDict threaded through every graph node
-├── nodes.py    # node functions + the two routers
-├── graph.py    # StateGraph wiring and checkpointer
-└── demo.py     # interactive runner (shows the pause + retry loop)
+├── models.py     # Pydantic domain models (request, postings, analysis, brief)
+├── state.py      # AgentState TypedDict threaded through every graph node
+├── nodes.py      # node functions + the two routers
+├── graph.py      # StateGraph wiring and checkpointer
+├── settings.py   # env/.env config (Gemini + Adzuna)
+├── demo.py       # interactive runner (shows the pause + retry loop)
+└── tools/
+    └── jobs_api.py   # Adzuna client exposed as the @tool search_jobs
 ```
 
 ## Run the demo
@@ -33,6 +36,12 @@ python -m talent_scout.demo "Engineer, Texas"
 
 # Ambiguous request, scripted answers
 python -m talent_scout.demo "Engineer, Texas" --answers "Software engineering;Mid-level"
+```
+
+## Tests
+
+```powershell
+python -m pytest -q
 ```
 
 ## Setup
