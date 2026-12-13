@@ -48,6 +48,7 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
     builder.add_node("intake", nodes.intake)
     builder.add_node("clarify", nodes.clarify)
     builder.add_node("plan", nodes.plan)
+    builder.add_node("approve_plan", nodes.approve_plan)
     builder.add_node("fetch", nodes.fetch)
     builder.add_node("analyze", nodes.analyze)
     builder.add_node("brief", nodes.brief)
@@ -59,7 +60,8 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
         {"clarify": "clarify", "plan": "plan"},
     )
     builder.add_edge("clarify", "plan")
-    builder.add_edge("plan", "fetch")
+    builder.add_edge("plan", "approve_plan")
+    builder.add_edge("approve_plan", "fetch")
     builder.add_conditional_edges(
         "fetch",
         nodes.route_after_fetch,

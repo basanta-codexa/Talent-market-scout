@@ -133,6 +133,76 @@ def plan(state: AgentState) -> dict:
     }
 
 
+def approve_plan(state: AgentState) -> dict:
+    """Pause so the user can approve or replace the plan before fetching.
+
+    Resume with ``{"approved": True}`` to accept, or
+    ``{"search_plan": {...}}`` to use an edited plan. A rejected or invalid
+    edit never crashes the run: the original plan is kept and the reason is
+    recorded in ``errors``.
+    """
+    plan_ = state["search_plan"]
+    decision = interrupt(
+        {
+            "type": "plan_approval",
+            "search_plan": plan_.model_dump(mode="json"),
+            "instructions": (
+                "Resume with {'approved': true} to accept the plan, or "
+                "{'search_plan': {...}} to replace it."
+            ),
+        }
+    )
+
+    errors = list(state.get("errors") or [])
+    candidate = None
+    approved: bool | None = None
+
+    if isinstance(decision, dict):
+        candidate = decision.get("search_plan") or decision.get("plan")
+        approved = decision.get("approved")
+    elif isinstance(decision, str):
+        approved = decision.strip().lower() in {
+            "",
+            "y",
+            "yes",
+            "ok",
+            "approve",
+            "approved",
+        }
+    elif decision is None:
+        approved = True
+
+    if candidate:
+        try:
+            return {
+                "search_plan": SearchPlan.model_validate(candidate),
+                "plan_approved": True,
+                "errors": errors,
+                "status": "plan edited",
+            }
+        except Exception as exc:
+            errors.append(f"Edited plan was invalid; kept the original: {exc}")
+            return {
+                "plan_approved": False,
+                "errors": errors,
+                "status": "plan kept after invalid edit",
+            }
+
+    if approved is False:
+        errors.append("Plan was rejected without a replacement; using the original.")
+        return {
+            "plan_approved": False,
+            "errors": errors,
+            "status": "plan kept after rejection",
+        }
+
+    return {
+        "plan_approved": True,
+        "errors": errors,
+        "status": "plan approved",
+    }
+
+
 def _query_for(plan_: SearchPlan, attempt: int) -> tuple[str, int]:
     """Pick the query variant and look-back window for this attempt.
 
@@ -320,6 +390,10 @@ def brief(state: AgentState) -> dict:
         target=plan_.target_postings,
         analysis=analysis,
     )
+    if state.get("plan_approved"):
+        assumptions.append(
+            "The search plan was reviewed and approved before fetching."
+        )
     # The brief describes what was actually searched, not the raw request: after
     # clarification, "Engineer, Texas" may have become "Software Engineer" in
     # "Austin, Texas".

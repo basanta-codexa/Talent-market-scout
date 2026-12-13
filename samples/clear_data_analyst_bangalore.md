@@ -4,7 +4,7 @@
 
 ## Summary
 
-Analysis of 50 Data Analyst postings in Bangalore shows a median annual salary of 1,575,000 INR, with SQL and Python being the most frequently cited technical skills.
+Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary of 1,575,000 INR based on a limited pay disclosure sample of 4 postings. Core technical requirements centre around SQL, Python, and ETL.
 
 ## Market snapshot
 
@@ -23,14 +23,14 @@ Analysis of 50 Data Analyst postings in Bangalore shows a median annual salary o
 | --- | --- |
 | SQL | 5 |
 | Python | 5 |
+| ETL | 5 |
 | PySpark | 4 |
 | Power BI | 3 |
 | AWS | 2 |
-| Azure Databricks | 2 |
-| Oracle Cloud Infrastructure | 1 |
-| Exadata | 1 |
-| OCI Data Flow | 1 |
+| Databricks | 2 |
 | Apache Iceberg | 1 |
+| OCI Data Flow | 1 |
+| Exadata | 1 |
 
 ## Employers hiring most
 
@@ -42,19 +42,19 @@ Analysis of 50 Data Analyst postings in Bangalore shows a median annual salary o
 
 ## Key insights
 
-- **[high]** SQL and Python are the top requested skills, appearing in 5 postings each. *(5 posting(s))*
-- **[medium]** PySpark is a prominent skill requirement, cited in 4 postings. *(4 posting(s))*
+- **[high]** Top required skills include SQL, Python, and ETL, each appearing in 5 postings. *(5 posting(s))*
+- **[medium]** PySpark is a frequent technical requirement, noted in 4 postings. *(4 posting(s))*
 - **[medium]** Power BI is requested across 3 postings. *(3 posting(s))*
 
 ## Recommendations
 
 - **Suggested title:** Data Analyst
 - **Salary band:** 1,132,500 - 1,737,500 INR
-- **Skills to prioritise:** SQL, Python, PySpark, Power BI
+- **Skills to prioritise:** SQL, Python, ETL, PySpark, Power BI
 
 ## Hiring outlook
 
-**Competitive** — Only 8 percent of postings disclose pay, reflecting a competitive market with limited salary transparency.
+**Competitive** — Only 8 percent of postings disclose pay, indicating a market where salary transparency is low and competition for top technical talent remains active.
 
 ## Questions asked and answers given
 
@@ -65,7 +65,8 @@ _The request was specific enough; no clarification was needed._
 - Skills are counted once per posting; spelling variants are merged.
 - Salaries are annualised and reported in INR.
 - Postings were analysed in 2 batches.
+- The search plan was reviewed and approved before fetching.
 
-**Search executed:** Data Analyst in Bangalore, looking back 30 days.
+**Search executed:** Data Analyst, Junior Data Analyst, Data Analytics Professional in Bangalore, looking back 30 days.
 
 _Data source: Adzuna job search API, analysed with Gemini (Groq fallback)._

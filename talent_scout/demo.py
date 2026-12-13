@@ -4,11 +4,12 @@ Examples
 --------
     python -m talent_scout.demo "Data Analyst, Bangalore"
     python -m talent_scout.demo "Engineer, Texas"
-    python -m talent_scout.demo "Engineer, Texas" --answers "Software engineering;Mid-level"
+    python -m talent_scout.demo "Engineer, Texas" --answers "Software engineer;Austin;Mid-level"
+    python -m talent_scout.demo "Data Analyst, Bangalore" --approve-plan
 
-The second and third examples trigger the human-in-the-loop pause. With
-``--answers`` you can drive the pause without typing, which is handy for a
-repeatable demo or a screencast.
+Ambiguous requests trigger the clarifying pause. Every run then pauses once more to
+approve or edit the plan before fetching; ``--approve-plan`` accepts it automatically,
+which is handy for a repeatable demo or a screencast.
 """
 
 from __future__ import annotations
@@ -19,6 +20,58 @@ from langgraph.types import Command
 
 from talent_scout.graph import build_graph
 from talent_scout.intake import parse_request
+from talent_scout.models import SearchPlan
+
+
+def _print_plan(plan: SearchPlan) -> None:
+    print("\nProposed search plan:")
+    print(f"  Titles:   {', '.join(plan.title_variants)}")
+    print(f"  Location: {plan.location}")
+    print(f"  Window:   {plan.days_back} days")
+    print(f"  Target:   {plan.target_postings} postings")
+    print(f"  Currency: {plan.currency or 'auto'}")
+
+
+def _as_int(text: str, default: int) -> int:
+    try:
+        return int(text)
+    except ValueError:
+        return default
+
+
+def _edit_plan(plan: SearchPlan) -> dict:
+    """Prompt for replacements, keeping the current value on a blank answer."""
+    variants_input = input(
+        f"  Title variants [{'; '.join(plan.title_variants)}]: "
+    ).strip()
+    location = input(f"  Location [{plan.location}]: ").strip()
+    days = input(f"  Days back [{plan.days_back}]: ").strip()
+    target = input(f"  Target postings [{plan.target_postings}]: ").strip()
+
+    edited = plan.model_dump(mode="json")
+    if variants_input:
+        variants = [
+            part.strip() for part in variants_input.split(";") if part.strip()
+        ]
+        if variants:
+            edited["title_variants"] = variants
+    if location:
+        edited["location"] = location
+    edited["days_back"] = _as_int(days, plan.days_back)
+    edited["target_postings"] = _as_int(target, plan.target_postings)
+    return {"approved": False, "search_plan": edited}
+
+
+def _approval_decision(plan: SearchPlan, auto_approve: bool) -> dict:
+    if auto_approve:
+        print("Plan auto-approved (--approve-plan).")
+        return {"approved": True}
+    answer = input(
+        "Approve this plan? [Y/n] (type 'edit' to change it): "
+    ).strip().lower()
+    if answer in {"edit", "e"}:
+        return _edit_plan(plan)
+    return {"approved": answer not in {"n", "no"}}
 
 
 def main() -> None:
@@ -34,6 +87,11 @@ def main() -> None:
         default=None,
         help="Semicolon-separated answers for the clarifying pause.",
     )
+    parser.add_argument(
+        "--approve-plan",
+        action="store_true",
+        help="Accept the proposed search plan without prompting.",
+    )
     args = parser.parse_args()
 
     request = parse_request(args.request)
@@ -44,19 +102,32 @@ def main() -> None:
     state = graph.invoke({"request": request}, config)
 
     while "__interrupt__" in state:
-        questions = state["__interrupt__"][0].value["questions"]
-        print("\nThe agent needs clarification:")
-        for i, question in enumerate(questions, 1):
-            print(f"  {i}. {question}")
+        payload = state["__interrupt__"][0].value
+        kind = payload.get("type")
 
-        if args.answers is not None:
-            answers = [part.strip() for part in args.answers.split(";")]
+        if kind == "clarification":
+            questions = payload["questions"]
+            print("\nThe agent needs clarification:")
+            for i, question in enumerate(questions, 1):
+                print(f"  {i}. {question}")
+
+            if args.answers is not None:
+                answers = [part.strip() for part in args.answers.split(";")]
+            else:
+                answers = [
+                    input(f"  answer {i}: ").strip()
+                    for i in range(1, len(questions) + 1)
+                ]
+            state = graph.invoke(Command(resume=answers), config)
+
+        elif kind == "plan_approval":
+            plan = SearchPlan.model_validate(payload["search_plan"])
+            _print_plan(plan)
+            decision = _approval_decision(plan, args.approve_plan)
+            state = graph.invoke(Command(resume=decision), config)
+
         else:
-            answers = [
-                input(f"  answer {i}: ").strip()
-                for i in range(1, len(questions) + 1)
-            ]
-        state = graph.invoke(Command(resume=answers), config)
+            raise RuntimeError(f"Unexpected interrupt payload: {payload!r}")
 
     brief = state["brief"]
     plan = state["search_plan"]

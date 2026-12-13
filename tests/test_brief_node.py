@@ -109,3 +109,19 @@ def test_brief_node_uses_planned_role_and_location(monkeypatch):
 
     assert captured["role"] == "Software Engineer"
     assert captured["location"] == "Austin, Texas"
+
+
+def test_brief_node_records_plan_approval(monkeypatch):
+    captured: dict = {}
+
+    def fake_generate(**kwargs):
+        captured.update(kwargs)
+        return _brief()
+
+    monkeypatch.setattr(nodes, "generate_brief", fake_generate)
+
+    nodes.brief(_state(plan_approved=True))
+
+    assert any(
+        "reviewed and approved" in note for note in captured["assumptions"]
+    )

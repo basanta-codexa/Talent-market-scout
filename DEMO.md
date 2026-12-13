@@ -13,7 +13,7 @@ ambiguous request live, and explain the key design decisions. Keep it under thre
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pytest -q          # optional quick confidence check: 82 passed
+python -m pytest -q          # optional quick confidence check: 90 passed
 ```
 
 ---
@@ -32,43 +32,47 @@ decisions."
 **Show:** `talent_scout/graph.py` (node wiring and both conditional edges), then
 `talent_scout/state.py`.
 
-**Say:** "Six nodes: intake, clarify, plan, fetch, analyze, brief. The two decisions are
-explicit conditional edges — clarify or skip, fetch again or analyze. State is a typed
-`TypedDict` of Pydantic models, so every node returns a validated partial update. Routers
-compute decisions from the data instead of storing booleans, so they cannot drift."
+**Say:** "Seven nodes: intake, clarify, plan, approve_plan, fetch, analyze, brief. There are
+two human checkpoints — clarify or skip, then approve or edit the plan — and two routing
+decisions, both explicit conditional edges. State is a typed `TypedDict` of Pydantic models,
+so every node returns a validated partial update. Routers compute decisions from the data
+instead of storing booleans, so they cannot drift."
 
-Point out: `interrupt()` and `MemorySaver` make the pause resumable on the same thread.
+Point out: `interrupt()` and `MemorySaver` make both pauses resumable on the same thread.
 
-## 0:50–1:30 — Live human-in-the-loop run
+## 0:50–1:35 — Live human-in-the-loop run
 
 ```powershell
 python -m talent_scout.demo "Engineer, Texas" --answers "Software engineer;Austin;Mid-level"
 ```
 
-**Say while it pauses:** "It judged 'Engineer, Texas' ambiguous and asked targeted
+**Say while it asks questions:** "It judged 'Engineer, Texas' ambiguous and asked targeted
 questions — discipline, city, and usually seniority. I'm answering software, Austin and
 mid-level in order. Blank answers are recorded as '(no answer provided)'; extra answers are
 harmless."
 
+**When the proposed plan appears, pause on it:** "Before it spends a single Adzuna call, it
+stops again with the plan it intends to run. I can press Enter to approve it, or type `edit`
+to change titles, location, window or target." Press **Enter** to approve.
+
 **When it finishes, point at the new output:**
 
-- The plan should now name **Software Engineer** (with broader variants) in **Austin,
-  Texas**.
+- The plan now names **Software Engineer** (with broader variants) in **Austin, TX**.
 - `Clarifications on record` shows each question and answer.
 
 **Say:** "The answers are not just logged — the plan used them. The retry list is ordered
 specific to broad, which is what the fetch loop broadens through if the first query returns
-too few postings."
+too few postings. Both pauses ride the same checkpoint thread."
 
-## 1:30–1:55 — The brief and traceability
+## 1:35–1:55 — The brief and traceability
 
 **Show:** `samples/ambiguous_engineer_texas.md`.
 
 **Say:** "The JSON is the machine-readable record; the Markdown is what a CSM reads. Every
 number traces to the postings: the snapshot shows 50 analysed and the pay coverage, each
 insight carries a confidence tag and its posting count, and the run notes list the
-questions, answers and assumptions. The saved version was generated live; this brief was
-re-rendered from the saved analysis after a wording fix."
+questions, answers, assumptions and the fact that the plan was approved. Both samples were
+regenerated as full live runs through both pauses."
 
 ## 1:55–2:25 — The interesting code
 
@@ -94,10 +98,10 @@ deterministic so the free Adzuna quota can't be burned by a bad model plan."
 **Say:** "The main weakness is data quality: Adzuna returns truncated descriptions, so
 skill counts show emphasis rather than true prevalence, and salary coverage is often thin.
 Country selection is heuristic, and dedupe is by Adzuna ID, so cross-posted jobs can
-inflate volume. With more time I'd add the plan-approval pause, a web UI, `Send`-parallel
-batches, durable checkpoints, full job descriptions and posting-level evidence links."
+inflate volume. With more time I'd add a web UI, `Send`-parallel batches, durable
+checkpoints, full job descriptions and posting-level evidence links."
 
-**Close:** "82 offline tests, no network needed; two live samples in `samples/`."
+**Close:** "90 offline tests, no network needed; two live samples in `samples/`."
 
 ---
 

@@ -1,10 +1,10 @@
-# Talent Market Brief — Software Engineer in Austin, Texas
+# Talent Market Brief — Software Engineer in Austin, TX
 
 *Generated 2026-12-13 by Talent Market Scout.*
 
 ## Summary
 
-Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the top hiring employer, with 100% pay transparency and a median annual salary of 167,753 USD.
+Analysis of 50 Software Engineer postings in Austin, TX, reveals 100% pay transparency with a median annual salary of 167,753 USD and a middle 50% range of 135,473 to 197,089 USD.
 
 ## Market snapshot
 
@@ -27,8 +27,8 @@ Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the t
 | Kubernetes | 1 |
 | Red Hat | 1 |
 | Kafka | 1 |
-| PostgreSQL | 1 |
 | Node.js | 1 |
+| PostgreSQL | 1 |
 | .NET | 1 |
 | Splunk | 1 |
 
@@ -42,8 +42,8 @@ Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the t
 
 ## Key insights
 
-- **[high]** Oracle is the leading employer for Software Engineer roles in this market, representing 11 postings. *(11 posting(s))*
-- **[medium]** Amazon represents 5 of the analyzed postings, making it the second most active employer. *(5 posting(s))*
+- **[high]** Oracle is the top hiring employer with 11 postings. *(11 posting(s))*
+- **[medium]** Amazon is a major employer with 5 postings. *(5 posting(s))*
 - **[low]** React, Java, and AWS are among the top mentioned skills, each appearing in 2 postings. *(2 posting(s))*
 
 ## Recommendations
@@ -54,15 +54,15 @@ Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the t
 
 ## Hiring outlook
 
-**Competitive** — Multiple major tech employers like Oracle and Amazon are actively hiring with 100% pay transparency across the sample.
+**Favourable** — All analysed postings disclose pay and come with a fully transparent median salary of 167,753 USD across 50 active samples.
 
 ## Questions asked and answers given
 
-- **Q:** What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?
+- **Q:** What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?
   **A:** Software engineer
 - **Q:** Which city or region in Texas would you like to search in?
   **A:** Austin
-- **Q:** What seniority level are you targeting, such as Junior, Mid-level, or Senior?
+- **Q:** What level of seniority is required (e.g., Junior, Senior, Lead)?
   **A:** (no answer provided)
 
 ## Assumptions and run notes
@@ -70,7 +70,8 @@ Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the t
 - Skills are counted once per posting; spelling variants are merged.
 - Salaries are annualised and reported in USD.
 - Postings were analysed in 2 batches.
+- The search plan was reviewed and approved before fetching.
 
-**Search executed:** Software Engineer, Software Developer, Engineer in Austin, Texas, looking back 30 days.
+**Search executed:** Software Engineer, Software Developer, Engineer in Austin, TX, looking back 30 days.
 
 _Data source: Adzuna job search API, analysed with Gemini (Groq fallback)._

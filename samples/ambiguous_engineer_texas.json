@@ -11,7 +11,7 @@
   },
   "clarifications": [
     {
-      "question": "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+      "question": "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
       "answer": "Software engineer"
     },
     {
@@ -19,7 +19,7 @@
       "answer": "Austin"
     },
     {
-      "question": "What seniority level are you targeting, such as Junior, Mid-level, or Senior?",
+      "question": "What level of seniority is required (e.g., Junior, Senior, Lead)?",
       "answer": "(no answer provided)"
     }
   ],
@@ -29,11 +29,12 @@
       "Software Developer",
       "Engineer"
     ],
-    "location": "Austin, Texas",
+    "location": "Austin, TX",
     "days_back": 30,
     "target_postings": 50,
     "currency": "USD"
   },
+  "plan_approved": true,
   "analysis": {
     "demand": {
       "total_postings": 50,
@@ -96,11 +97,11 @@
         "count": 1
       },
       {
-        "skill": "PostgreSQL",
+        "skill": "Node.js",
         "count": 1
       },
       {
-        "skill": "Node.js",
+        "skill": "PostgreSQL",
         "count": 1
       },
       {
@@ -112,11 +113,11 @@
         "count": 1
       },
       {
-        "skill": "Python",
+        "skill": "JavaScript",
         "count": 1
       },
       {
-        "skill": "JavaScript",
+        "skill": "Python",
         "count": 1
       },
       {
@@ -128,6 +129,10 @@
         "count": 1
       },
       {
+        "skill": "Scrum",
+        "count": 1
+      },
+      {
         "skill": "PMP",
         "count": 1
       },
@@ -136,7 +141,7 @@
         "count": 1
       },
       {
-        "skill": "CCIE",
+        "skill": "CCNP",
         "count": 1
       },
       {
@@ -144,11 +149,7 @@
         "count": 1
       },
       {
-        "skill": "CCNP",
-        "count": 1
-      },
-      {
-        "skill": "Scrum",
+        "skill": "CCIE",
         "count": 1
       },
       {
@@ -160,15 +161,15 @@
         "count": 1
       },
       {
+        "skill": "C",
+        "count": 1
+      },
+      {
         "skill": "API Testing",
         "count": 1
       },
       {
         "skill": "C++",
-        "count": 1
-      },
-      {
-        "skill": "Generative AI",
         "count": 1
       }
     ],
@@ -176,15 +177,15 @@
     "batch_count": 2
   },
   "brief": {
-    "summary": "Analysis of 50 Software Engineer postings in Austin, Texas shows Oracle as the top hiring employer, with 100% pay transparency and a median annual salary of 167,753 USD.",
+    "summary": "Analysis of 50 Software Engineer postings in Austin, TX, reveals 100% pay transparency with a median annual salary of 167,753 USD and a middle 50% range of 135,473 to 197,089 USD.",
     "insights": [
       {
-        "statement": "Oracle is the leading employer for Software Engineer roles in this market, representing 11 postings.",
+        "statement": "Oracle is the top hiring employer with 11 postings.",
         "confidence": "high",
         "supporting_postings": 11
       },
       {
-        "statement": "Amazon represents 5 of the analyzed postings, making it the second most active employer.",
+        "statement": "Amazon is a major employer with 5 postings.",
         "confidence": "medium",
         "supporting_postings": 5
       },
@@ -203,13 +204,13 @@
         "AWS"
       ]
     },
-    "hiring_outlook": "Competitive",
-    "outlook_reason": "Multiple major tech employers like Oracle and Amazon are actively hiring with 100% pay transparency across the sample.",
+    "hiring_outlook": "Favourable",
+    "outlook_reason": "All analysed postings disclose pay and come with a fully transparent median salary of 167,753 USD across 50 active samples.",
     "run_notes": {
       "questions_asked": [
-        "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+        "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
         "Which city or region in Texas would you like to search in?",
-        "What seniority level are you targeting, such as Junior, Mid-level, or Senior?"
+        "What level of seniority is required (e.g., Junior, Senior, Lead)?"
       ],
       "answers_given": [
         "Software engineer",
@@ -220,15 +221,16 @@
       "assumptions": [
         "Skills are counted once per posting; spelling variants are merged.",
         "Salaries are annualised and reported in USD.",
-        "Postings were analysed in 2 batches."
+        "Postings were analysed in 2 batches.",
+        "The search plan was reviewed and approved before fetching."
       ]
     }
   },
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+      "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
       "Which city or region in Texas would you like to search in?",
-      "What seniority level are you targeting, such as Junior, Mid-level, or Senior?"
+      "What level of seniority is required (e.g., Junior, Senior, Lead)?"
     ],
     "answers_given": [
       "Software engineer",
@@ -239,7 +241,8 @@
     "assumptions": [
       "Skills are counted once per posting; spelling variants are merged.",
       "Salaries are annualised and reported in USD.",
-      "Postings were analysed in 2 batches."
+      "Postings were analysed in 2 batches.",
+      "The search plan was reviewed and approved before fetching."
     ]
   },
   "fetch_attempts": 1,

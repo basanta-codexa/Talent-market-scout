@@ -2,18 +2,18 @@
 
 ## Architecture
 
-The agent is an explicit LangGraph `StateGraph` with six nodes:
+The agent is an explicit LangGraph `StateGraph` with seven nodes:
 
 ```
 START → intake ─┬─ clarify ─┐
-                └─ plan ────┴→ fetch ─┬─ fetch (broaden, max 2)
-                                       └─ analyze → brief → END
+                └─ plan ────┴→ approve_plan → fetch ─┬─ fetch (broaden, max 2)
+                                                      └─ analyze → brief → END
 ```
 
 `AgentState` is a `TypedDict` of Pydantic models: `request`, `clarifications`,
-`search_plan`, `postings`, `sightings`, `fetch_attempts`, `analysis`, `brief`,
-`run_notes`, `errors`, `status`. One object is threaded through every node, and each node
-returns only the keys it changes. Pydantic validates values before they enter the
+`search_plan`, `plan_approved`, `postings`, `sightings`, `fetch_attempts`, `analysis`,
+`brief`, `run_notes`, `errors`, `status`. One object is threaded through every node, and
+each node returns only the keys it changes. Pydantic validates values before they enter the
 checkpoint, so a malformed posting or brief fails at the boundary instead of spreading.
 
 Routing is computed from the data, not stored flags. `route_after_intake` asks whether
@@ -38,7 +38,13 @@ targeted questions. `clarify` calls `interrupt({...})`, which suspends the graph
 written back in order; blanks become `(no answer provided)` instead of `None`, so vague
 answers cannot break later steps. `plan` consumes the answered questions: "Engineer,
 Texas" plus "Software engineer / Austin" becomes a *Software Engineer* search in *Austin,
-Texas*. If the request is clear, the conditional edge skips the pause entirely.
+TX*. If the request is clear, the conditional edge skips the pause entirely.
+
+A second `interrupt()` then presents the plan for approval before any quota is spent. The
+resume value is either `{"approved": true}` or `{"search_plan": {...}}`; the latter is
+validated as a `SearchPlan` and replaces the proposal. A rejection without a replacement, or
+an edit that fails validation, keeps the original plan, records the reason in `errors` and
+continues rather than crashing. The approval is also recorded in the run notes.
 
 ## Failure modes
 
@@ -63,12 +69,12 @@ Texas*. If the request is clear, the conditional edge skips the pause entirely.
 
 ## What's next
 
-First, a second pause to approve or edit the plan before fetching (the highest-value
-recommended item). Then a small web UI and a deployed link; `Send`-based parallel skill
-batches; a durable checkpointer plus a LangGraph `Store` for preferences such as currency.
-For evidence quality I would fetch fuller job descriptions, detect salary periods from ad
-text, add FX conversion and fuzzy cross-publisher deduplication, and attach posting IDs to
-each insight so every number is click-through traceable. Finally, a golden-set evaluation
-harness with schema and coverage assertions would make prompt changes safe.
+First, a small web UI and a deployed link so the two pauses are easier to demonstrate;
+`Send`-based parallel skill batches; a durable checkpointer plus a LangGraph `Store` for
+preferences such as currency. For evidence quality I would fetch fuller job descriptions,
+detect salary periods from ad text, add FX conversion and fuzzy cross-publisher
+deduplication, and attach posting IDs to each insight so every number is click-through
+traceable. Finally, a golden-set evaluation harness with schema and coverage assertions
+would make prompt changes safe.
 
-The repository has 82 offline tests and two live sample runs in `samples/`.
+The repository has 90 offline tests and two live sample runs in `samples/`.

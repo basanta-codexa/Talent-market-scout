@@ -15,19 +15,18 @@ and a recruiter-facing Markdown brief:
 
 | Run | Request | What it demonstrates |
 | --- | --- | --- |
-| **Clear** | `Data Analyst, Bangalore` | Straight-through run, no clarification pause. 50 postings, 1 fetch attempt. |
-| **Ambiguous** | `Engineer, Texas` | Pauses to ask 3 questions. Answers "Software engineer" and "Austin"; the seniority question is left blank and recorded as `(no answer provided)`. The plan becomes *Software Engineer* in *Austin, Texas* — proving the answers actually change the search. |
+| **Clear** | `Data Analyst, Bangalore` | Straight-through run, no clarification pause. Plan approved before fetching. 50 postings, 1 fetch attempt. |
+| **Ambiguous** | `Engineer, Texas` | Pauses to ask 3 questions. Answers "Software engineer" and "Austin"; the seniority question is left blank and recorded as `(no answer provided)`. The plan becomes *Software Engineer* in *Austin, TX* — proving the answers actually change the search. |
 
-Both were executed live against Adzuna and Gemini on 2026-12-13. The ambiguous run's brief
-was regenerated from the saved analysis after a presentation fix, without spending another
-Adzuna call. See [`samples/README.md`](samples/README.md) for provenance and commands.
+Both were executed live against Adzuna and Gemini on 2026-12-13, including the plan-approval
+pause. See [`samples/README.md`](samples/README.md) for provenance and commands.
 
 ## How it works
 
 ```
 START → intake ─┬─ clarify ─┐
-                └─ plan ────┴→ fetch ─┬─ fetch (broaden, max 2)
-                                       └─ analyze → brief → END
+                └─ plan ────┴→ approve_plan → fetch ─┬─ fetch (broaden, max 2)
+                                                      └─ analyze → brief → END
 ```
 
 | Node | Responsibility |
@@ -35,6 +34,7 @@ START → intake ─┬─ clarify ─┐
 | `intake` | LLM clarity check: is the request specific enough? Returns 1–3 questions when not. Keyword heuristic as fallback. |
 | `clarify` | Human-in-the-loop pause via `interrupt()`. Resumes with `Command(resume=answers)` on the same checkpoint thread. |
 | `plan` | LLM builds the search plan from the request **and the answers**: 1–3 title variants (specific→broad), location, date window, target size, currency. |
+| `approve_plan` | Second pause: the user approves the plan or replaces it with an edited one before any Adzuna call is spent. Rejected or invalid edits keep the original and record why. |
 | `fetch` | First attempt is **model-driven**: `search_jobs` is bound to the model and it chooses the tool calls (capped at 2). Retries are deterministic and broaden the query. Dedupes across queries. |
 | `analyze` | Deterministic demand and compensation (annualised salaries, median + middle 50%, pay-disclosure share, recency, top employers) plus batched LLM skill extraction counted once per posting. |
 | `brief` | Pydantic structured output for summary, insights with confidence, recommendations and outlook. Run notes are injected deterministically; a factual fallback keeps the graph alive if the model fails. |
@@ -67,7 +67,7 @@ scripts/
 └── generate_samples.py # live run → JSON + Markdown artefacts
 
 samples/                # two completed runs (+ README)
-tests/                  # 82 offline tests
+tests/                  # 90 offline tests
 ```
 
 ## Quickstart
@@ -93,9 +93,13 @@ python -m talent_scout.demo "Data Analyst, Bangalore"
 # Ambiguous request: pauses for clarification (answer interactively)
 python -m talent_scout.demo "Engineer, Texas"
 
-# Ambiguous request, scripted answers
-python -m talent_scout.demo "Engineer, Texas" --answers "Software engineering;Austin;Mid-level"
+# Ambiguous request, scripted answers, auto-approved plan
+python -m talent_scout.demo "Engineer, Texas" --answers "Software engineering;Austin;Mid-level" --approve-plan
 ```
+
+Every run pauses once more to approve the plan. Leave out `--approve-plan` to review it
+interactively; type `edit` at that prompt to change titles, location, window or target
+before any Adzuna call is made.
 
 ## Generate sample artefacts
 
@@ -118,7 +122,7 @@ python -m scripts.generate_samples `
 python -m pytest -q
 ```
 
-82 offline tests. No test needs a network call, an API key, or an LLM: models and the
+90 offline tests. No test needs a network call, an API key, or an LLM: models and the
 Adzuna client are faked at the boundaries.
 
 ## Environment variables
@@ -146,6 +150,9 @@ Adzuna client are faked at the boundaries.
 - **Quota discipline.** The model drives only the first fetch attempt (max 2 tool calls).
   Retries and the fallback path are deterministic, so a bad plan cannot burn the whole
   Adzuna allowance.
+- **Two human checkpoints.** Clarification fixes the brief; plan approval fixes the search
+  before it costs quota. Both are `interrupt()` pauses on the same checkpoint thread, and
+  both degrade gracefully when the user skips or rejects them.
 - **Provider fallback.** `structured_call` retries on the other provider when the primary
   errors or returns no output. Gemini and Groq are both verified live.
 - **Graceful degradation.** Every LLM-dependent step has a deterministic fallback, and
@@ -165,4 +172,4 @@ Adzuna client are faked at the boundaries.
 - **In-memory checkpoints.** `MemorySaver` keeps paused runs in process memory; a restart
   loses them. A durable checkpointer (SQLite/Postgres) would be the next step for
   production.
-- **CLI only.** The pause is handled in the terminal; there is no web UI yet.
+- **CLI only.** Both pauses are handled in the terminal; there is no web UI yet.

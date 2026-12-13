@@ -31,21 +31,26 @@ from talent_scout.report import brief_to_markdown
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "samples"
-MAX_CLARIFICATION_ROUNDS = 3
+MAX_PAUSES = 4
 
 
 def _run(request, answers: list[str], name: str) -> dict:
-    """Invoke the graph, answering the clarification pause if it happens."""
+    """Invoke the graph, handling clarification and plan approval."""
     graph = build_graph()
     config = {"configurable": {"thread_id": f"sample-{name}"}}
     state = graph.invoke({"request": request}, config)
 
-    rounds = 0
+    pauses = 0
     while "__interrupt__" in state:
-        rounds += 1
-        if rounds > MAX_CLARIFICATION_ROUNDS:
-            raise RuntimeError("clarification did not terminate")
-        state = graph.invoke(Command(resume=list(answers)), config)
+        pauses += 1
+        if pauses > MAX_PAUSES:
+            raise RuntimeError("human-in-the-loop pauses did not terminate")
+        payload = state["__interrupt__"][0].value
+        if payload.get("type") == "plan_approval":
+            # Samples accept the proposed plan so runs stay reproducible.
+            state = graph.invoke(Command(resume={"approved": True}), config)
+        else:
+            state = graph.invoke(Command(resume=list(answers)), config)
 
     return state
 
@@ -63,6 +68,7 @@ def _payload(name: str, state: dict, generated_on: date) -> dict:
             for item in state.get("clarifications") or []
         ],
         "search_plan": state["search_plan"].model_dump(mode="json"),
+        "plan_approved": state.get("plan_approved", False),
         "analysis": analysis.model_dump(mode="json"),
         "brief": brief.model_dump(mode="json"),
         "run_notes": state["run_notes"].model_dump(mode="json"),

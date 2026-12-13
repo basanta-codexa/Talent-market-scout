@@ -37,6 +37,7 @@ class AgentState(TypedDict, total=False):
 
     # --- Planning & fetching (Step 3) --------------------------------------
     search_plan: SearchPlan
+    plan_approved: bool  # set after the optional plan-approval pause
     postings: list[Posting]
     fetch_attempts: int  # 0..2; incremented each time we broaden the search
     sightings: dict[str, int]  # posting id -> times seen across queries (dedupe)
