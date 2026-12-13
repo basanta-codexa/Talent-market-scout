@@ -16,12 +16,10 @@ from typing import Literal
 
 from langgraph.types import interrupt
 
+from talent_scout.analysis import analyze_postings
 from talent_scout.models import (
     Clarification,
-    CompensationAnalysis,
-    DemandAnalysis,
     HiringOutlook,
-    MarketAnalysis,
     MarketBrief,
     Posting,
     Recommendation,
@@ -244,25 +242,18 @@ def route_after_fetch(state: AgentState) -> Literal["fetch", "analyze"]:
 # Step 4 — Analyse
 # --------------------------------------------------------------------------- #
 def analyze(state: AgentState) -> dict:
-    """Analyse postings across demand, compensation and skills.
-
-    STUB: counts postings only; real LLM batching arrives in a later step.
-    """
+    """Analyse postings for demand and compensation (skills arrive next step)."""
     postings = state.get("postings") or []
     plan_ = state["search_plan"]
+    currency = plan_.currency or state["request"].currency
+    analysis = analyze_postings(
+        postings,
+        target_currency=currency,
+        recent_days=plan_.days_back,
+    )
     return {
-        "analysis": MarketAnalysis(
-            demand=DemandAnalysis(
-                total_postings=len(postings), recent_postings=len(postings)
-            ),
-            compensation=CompensationAnalysis(
-                currency=plan_.currency, period=SalaryPeriod.year
-            ),
-            skills=[],
-            postings_analyzed=len(postings),
-            batch_count=1,
-        ),
-        "status": "analysed",
+        "analysis": analysis,
+        "status": f"analysed {len(postings)} postings",
     }
 
 

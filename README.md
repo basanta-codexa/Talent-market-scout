@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 7 — Gemini LLM factory (`gemini-3.5-flash-lite`, configurable). Text and `with_structured_output(...)` both verified live. Next: real analysis and the structured brief.
+Step 8 — deterministic demand & compensation analysis: salaries annualised (hourly/daily/monthly), median + middle-50%, pay-disclosure share, recency and top employers. Skills extraction via LLM is next.
 
 ### Layout
 
@@ -21,6 +21,7 @@ talent_scout/
 ├── graph.py      # StateGraph wiring and checkpointer
 ├── settings.py   # env/.env config (Gemini + Adzuna)
 ├── llm.py        # Gemini client factory + message_text helper
+├── analysis.py   # pure demand/compensation analysis helpers
 ├── demo.py       # interactive runner (shows the pause + retry loop)
 └── tools/
     └── jobs_api.py   # Adzuna client exposed as the @tool search_jobs
