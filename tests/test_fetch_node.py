@@ -1,0 +1,134 @@
+"""Tests for the fetch node: storage, dedupe, paging, broadening, errors, fallback."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+from talent_scout import nodes
+from talent_scout.models import SearchPlan
+
+
+class FakeTool:
+    def __init__(self, rows_by_page=None, error=None):
+        self.rows_by_page = rows_by_page or {}
+        self.error = error
+        self.calls: list[dict] = []
+
+    def invoke(self, payload: dict):
+        self.calls.append(payload)
+        if self.error is not None:
+            raise self.error
+        return self.rows_by_page.get(
+            payload.get("page", 1), self.rows_by_page.get("default", [])
+        )
+
+
+def _plan(target: int = 100, variants=None) -> SearchPlan:
+    return SearchPlan(
+        title_variants=variants or ["Data Analyst"],
+        location="Bangalore",
+        days_back=30,
+        target_postings=target,
+        currency="INR",
+    )
+
+
+def _row(i: int, **overrides) -> dict:
+    base = {
+        "id": str(i),
+        "title": "Data Analyst",
+        "company": f"Company {i}",
+        "location": "Bangalore",
+        "description": None,
+        "salary_min": None,
+        "salary_max": None,
+        "salary_currency": "INR",
+        "salary_period": "unknown",
+        "created": None,
+        "url": None,
+        "source": "adzuna",
+    }
+    base.update(overrides)
+    return base
+
+
+@pytest.fixture(autouse=True)
+def _configured(monkeypatch):
+    monkeypatch.setattr(
+        nodes, "get_settings", lambda: SimpleNamespace(adzuna_configured=True)
+    )
+
+
+def test_fetch_stores_postings_and_increments(monkeypatch):
+    monkeypatch.setattr(nodes, "search_jobs", FakeTool({"default": [_row(1), _row(2)]}))
+
+    out = nodes.fetch({"search_plan": _plan(target=10)})
+
+    assert len(out["postings"]) == 2
+    assert out["fetch_attempts"] == 1
+    assert out["sightings"] == {"1": 1, "2": 1}
+    assert out["errors"] == []
+
+
+def test_fetch_dedupes_across_attempts(monkeypatch):
+    monkeypatch.setattr(nodes, "search_jobs", FakeTool({"default": [_row(1), _row(2)]}))
+
+    first = nodes.fetch({"search_plan": _plan(target=10)})
+    second = nodes.fetch({**first, "search_plan": _plan(target=10)})
+
+    assert len(second["postings"]) == 2  # ids 1 and 2 are not appended twice
+    assert second["sightings"]["1"] == 2
+    assert second["fetch_attempts"] == 2
+
+
+def test_fetch_records_errors_without_crashing(monkeypatch):
+    monkeypatch.setattr(nodes, "search_jobs", FakeTool(error=RuntimeError("boom")))
+
+    out = nodes.fetch({"search_plan": _plan(target=10)})
+
+    assert out["postings"] == []
+    assert out["fetch_attempts"] == 1
+    assert any("boom" in error for error in out["errors"])
+
+
+def test_fetch_pages_until_target(monkeypatch):
+    page1 = [_row(i) for i in range(50)]
+    page2 = [_row(i) for i in range(50, 100)]
+    tool = FakeTool({1: page1, 2: page2})
+    monkeypatch.setattr(nodes, "search_jobs", tool)
+
+    out = nodes.fetch({"search_plan": _plan(target=100)})
+
+    assert len(out["postings"]) == 100
+    assert len(tool.calls) == 2
+    assert tool.calls[0]["results_per_page"] == 50
+    assert tool.calls[0]["page"] == 1
+    assert tool.calls[1]["page"] == 2
+
+
+def test_retry_broadens_variant_and_window(monkeypatch):
+    tool = FakeTool({"default": [_row(1)]})
+    monkeypatch.setattr(nodes, "search_jobs", tool)
+    plan = _plan(target=10, variants=["Data Analyst", "Business Analyst"])
+
+    nodes.fetch({"search_plan": plan})  # attempt 0
+    nodes.fetch({"search_plan": plan, "fetch_attempts": 1})  # attempt 1
+
+    assert tool.calls[0]["query"] == "Data Analyst"
+    assert tool.calls[0]["max_days_old"] == 30
+    assert tool.calls[1]["query"] == "Business Analyst"
+    assert tool.calls[1]["max_days_old"] == 60
+
+
+def test_fetch_falls_back_to_stub_when_unconfigured(monkeypatch):
+    monkeypatch.setattr(
+        nodes, "get_settings", lambda: SimpleNamespace(adzuna_configured=False)
+    )
+
+    out = nodes.fetch({"search_plan": _plan(target=100)})
+
+    assert len(out["postings"]) == 3
+    assert all(p.source == "stub" for p in out["postings"])
+    assert any("not configured" in error for error in out["errors"])

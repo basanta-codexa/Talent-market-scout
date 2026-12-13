@@ -72,6 +72,10 @@ def main() -> None:
     print(f"Outlook:  {brief.hiring_outlook.value} - {brief.outlook_reason}")
     for insight in brief.insights:
         print(f"  • [{insight.confidence.value}] {insight.statement}")
+    if state.get("errors"):
+        print("Notes:")
+        for error in state["errors"]:
+            print(f"  ! {error}")
     print("=" * 64)
     print(brief.model_dump_json(indent=2))
 

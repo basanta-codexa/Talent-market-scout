@@ -11,6 +11,7 @@ will replace the synthetic bodies in later steps.
 
 from __future__ import annotations
 
+import math
 from typing import Literal
 
 from langgraph.types import interrupt
@@ -28,7 +29,9 @@ from talent_scout.models import (
     SalaryPeriod,
     SearchPlan,
 )
+from talent_scout.settings import get_settings
 from talent_scout.state import AgentState
+from talent_scout.tools.jobs_api import search_jobs
 
 # Roles vague enough that a CSM would want to narrow them before searching.
 GENERIC_ROLES = {"engineer", "developer", "manager", "consultant", "specialist"}
@@ -116,39 +119,109 @@ def plan(state: AgentState) -> dict:
     }
 
 
-def fetch(state: AgentState) -> dict:
-    """Fetch postings, dedupe, and record the attempt count.
+def _query_for(plan_: SearchPlan, attempt: int) -> tuple[str, int]:
+    """Pick the query variant and look-back window for this attempt.
 
-    STUB: synthesises a few postings per attempt so the retry loop is visible.
+    Each retry broadens the search: it advances to the next title variant and
+    widens the date window (capped at a year).
     """
+    variants = plan_.title_variants or ["job"]
+    variant = variants[min(attempt, len(variants) - 1)]
+    days_back = min(plan_.days_back * (attempt + 1), 365)
+    return variant, days_back
+
+
+def _search_postings(
+    plan_: SearchPlan, attempt: int, remaining: int
+) -> tuple[list[Posting], list[str]]:
+    """Call the Adzuna tool for one attempt, paging up to 200 results."""
+    variant, days_back = _query_for(plan_, attempt)
+    collected: dict[str, Posting] = {}
+    errors: list[str] = []
+    pages = min(max(1, math.ceil(max(remaining, 1) / 50)), 4)
+
+    for page in range(1, pages + 1):
+        limit = min(50, remaining)
+        if limit <= 0:
+            break
+        try:
+            rows = search_jobs.invoke(
+                {
+                    "query": variant,
+                    "location": plan_.location,
+                    "results_per_page": limit,
+                    "max_days_old": days_back,
+                    "page": page,
+                }
+            )
+        except Exception as exc:  # network, rate limit, bad response, missing key
+            errors.append(f"Adzuna fetch failed ({variant!r}, page {page}): {exc}")
+            break
+
+        if not rows:
+            break
+        for row in rows:
+            try:
+                posting = Posting(**row)
+            except Exception:
+                continue  # skip a single malformed posting, keep the batch
+            collected.setdefault(posting.id, posting)
+        remaining -= len(rows)
+        if remaining <= 0:
+            break
+
+    return list(collected.values()), errors
+
+
+def _stub_postings(plan_: SearchPlan, attempt: int) -> list[Posting]:
+    """Synthetic postings used only when Adzuna is not configured."""
+    return [
+        Posting(
+            id=f"stub-{attempt}-{n}",
+            title=plan_.title_variants[0] if plan_.title_variants else "job",
+            company=f"Company {attempt}-{n}",
+            location=plan_.location,
+            salary_min=800_000,
+            salary_max=1_200_000,
+            salary_currency=plan_.currency or "INR",
+            salary_period=SalaryPeriod.year,
+            source="stub",
+        )
+        for n in range(3)
+    ]
+
+
+def fetch(state: AgentState) -> dict:
+    """Fetch real postings, dedupe across attempts, and record failures."""
     plan_ = state["search_plan"]
     attempt = state.get("fetch_attempts", 0)
     postings = list(state.get("postings") or [])
     sightings = dict(state.get("sightings") or {})
+    errors = list(state.get("errors") or [])
 
-    for n in range(3):
-        pid = f"stub-{attempt}-{n}"
-        sightings[pid] = sightings.get(pid, 0) + 1
-        if sightings[pid] > 1:  # never append the same posting twice
-            continue
-        postings.append(
-            Posting(
-                id=pid,
-                title=plan_.title_variants[0],
-                company=f"Company {attempt}-{n}",
-                location=plan_.location,
-                salary_min=800_000,
-                salary_max=1_200_000,
-                salary_currency=plan_.currency or "INR",
-                salary_period=SalaryPeriod.year,
-                source="stub",
-            )
+    if get_settings().adzuna_configured:
+        new_postings, fetch_errors = _search_postings(
+            plan_, attempt, remaining=plan_.target_postings - len(postings)
         )
+        errors.extend(fetch_errors)
+    else:
+        new_postings = _stub_postings(plan_, attempt)
+        errors.append(
+            "Adzuna is not configured; used synthetic postings. "
+            "Set ADZUNA_APP_ID and ADZUNA_APP_KEY in .env for real data."
+        )
+
+    for posting in new_postings:
+        sightings[posting.id] = sightings.get(posting.id, 0) + 1
+        if sightings[posting.id] > 1:  # seen in an earlier query or page
+            continue
+        postings.append(posting)
 
     return {
         "postings": postings,
         "sightings": sightings,
         "fetch_attempts": attempt + 1,
+        "errors": errors,
         "status": f"fetched attempt {attempt + 1} ({len(postings)} postings)",
     }
 
@@ -206,7 +279,10 @@ def brief(state: AgentState) -> dict:
         questions_asked=[c.question for c in clarifications],
         answers_given=[c.answer for c in clarifications if c.answer],
         postings_analyzed=analysis.postings_analyzed,
-        assumptions=["Skeleton run: postings and analysis are synthetic stubs."],
+        assumptions=[
+            "Analysis and brief are placeholder stubs; postings are fetched live "
+            "when Adzuna is configured."
+        ],
     )
     return {
         "run_notes": run_notes,

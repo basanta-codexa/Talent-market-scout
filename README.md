@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 5 — settings + the Adzuna `search_jobs` LangChain tool (mock-tested). The fetch node still uses stub data; wiring the real search in is next.
+Step 6 — real Adzuna fetching wired into the `fetch` node: pagination, cross-attempt dedupe, broadening on retries, and graceful error handling (stub fallback when unconfigured). Analysis and brief are still stubs.
 
 ### Layout
 
