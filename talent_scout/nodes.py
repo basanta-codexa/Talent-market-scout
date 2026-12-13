@@ -18,6 +18,7 @@ from langgraph.types import interrupt
 
 from talent_scout.analysis import analyze_postings
 from talent_scout.brief import build_assumptions, fallback_brief, generate_brief
+from talent_scout.intake import assess_request, heuristic_questions
 from talent_scout.models import (
     Clarification,
     Posting,
@@ -30,9 +31,6 @@ from talent_scout.skills import extract_skills
 from talent_scout.state import AgentState
 from talent_scout.tools.jobs_api import search_jobs
 
-# Roles vague enough that a CSM would want to narrow them before searching.
-GENERIC_ROLES = {"engineer", "developer", "manager", "consultant", "specialist"}
-
 # The assessment allows broadening the search "at most twice" after the first fetch.
 MAX_RETRIES = 2
 
@@ -41,19 +39,17 @@ MAX_RETRIES = 2
 # Step 1 — Intake
 # --------------------------------------------------------------------------- #
 def intake(state: AgentState) -> dict:
-    """Normalise the request and decide whether clarification is needed."""
+    """Ask the model whether the request is clear; fall back to a heuristic."""
     request = state["request"]
-    questions: list[str] = []
+    prior = state.get("clarifications") or []
 
-    role = request.role.strip().lower()
-    if role in GENERIC_ROLES:
-        questions.append(
-            f"What kind of {request.role} role is this (for example software, "
-            "civil or mechanical)?"
-        )
-        if request.seniority is None:
-            questions.append("What seniority level are you hiring for?")
+    try:
+        plan = assess_request(request, prior)
+        questions = plan.questions
+    except Exception:
+        questions = heuristic_questions(request)
 
+    questions = [q.strip() for q in questions if q and q.strip()][:3]
     clarifications = [Clarification(question=q) for q in questions]
     return {
         "clarifications": clarifications,
@@ -72,6 +68,23 @@ def route_after_intake(state: AgentState) -> Literal["clarify", "plan"]:
 # --------------------------------------------------------------------------- #
 # Step 2 — Human-in-the-loop
 # --------------------------------------------------------------------------- #
+def apply_answers(
+    clarifications: list[Clarification], answers
+) -> list[Clarification]:
+    """Fill unanswered clarifications in order, tolerating vague/blank answers."""
+    result = list(clarifications)
+    pending = [i for i, c in enumerate(result) if c.answer is None]
+    values = list(answers) if isinstance(answers, list) else [answers]
+
+    for offset, index in enumerate(pending):
+        raw = values[offset] if offset < len(values) else ""
+        text = str(raw).strip()
+        result[index] = result[index].model_copy(
+            update={"answer": text or "(no answer provided)"}
+        )
+    return result
+
+
 def clarify(state: AgentState) -> dict:
     """Pause the graph, collect 1–3 answers, and write them back into state.
 
@@ -80,18 +93,13 @@ def clarify(state: AgentState) -> dict:
     re-executed from the top, and ``interrupt`` now *returns* the answers.
     """
     clarifications = list(state.get("clarifications") or [])
-    pending = [i for i, c in enumerate(clarifications) if c.answer is None]
-    questions = [clarifications[i].question for i in pending]
+    questions = [c.question for c in clarifications if c.answer is None]
 
     answers = interrupt({"type": "clarification", "questions": questions})
-    if not isinstance(answers, list):
-        answers = [answers]
-
-    for idx, answer in zip(pending, answers):
-        clarifications[idx] = clarifications[idx].model_copy(
-            update={"answer": str(answer)}
-        )
-    return {"clarifications": clarifications, "status": "clarified"}
+    return {
+        "clarifications": apply_answers(clarifications, answers),
+        "status": "clarified",
+    }
 
 
 # --------------------------------------------------------------------------- #

@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 11 — model-driven tool calling: `search_jobs` is bound to Gemini via `bind_tools`, the model chooses the queries, and the first fetch attempt executes its tool calls (retries stay deterministic to protect the Adzuna quota). A direct search remains the fallback.
+Step 12 — the intake clarity check is now LLM-based: it decides whether a request is specific enough and returns 1–3 targeted questions, with a keyword heuristic as fallback. Blank/vague answers are recorded as "(no answer provided)" instead of breaking the run.
 
 ### Layout
 
@@ -21,6 +21,7 @@ talent_scout/
 ├── graph.py        # StateGraph wiring and checkpointer
 ├── settings.py     # env/.env config (Gemini + Adzuna)
 ├── llm.py          # Gemini client factory + message_text helper
+├── intake.py       # LLM clarity assessment + heuristic fallback
 ├── analysis.py     # pure demand/compensation analysis helpers
 ├── skills.py       # batched LLM skills extraction + variant merging
 ├── brief.py        # LLM brief generation + deterministic run notes/fallback
