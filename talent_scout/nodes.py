@@ -17,13 +17,10 @@ from typing import Literal
 from langgraph.types import interrupt
 
 from talent_scout.analysis import analyze_postings
+from talent_scout.brief import build_assumptions, fallback_brief, generate_brief
 from talent_scout.models import (
     Clarification,
-    HiringOutlook,
-    MarketBrief,
     Posting,
-    Recommendation,
-    RunNotes,
     SalaryPeriod,
     SearchPlan,
 )
@@ -278,34 +275,44 @@ def analyze(state: AgentState) -> dict:
 # Step 5 — Brief
 # --------------------------------------------------------------------------- #
 def brief(state: AgentState) -> dict:
-    """Assemble the structured market brief. STUB content for now."""
+    """Generate the structured market brief, with a factual fallback."""
     request = state["request"]
+    plan_ = state["search_plan"]
     analysis = state["analysis"]
     clarifications = state.get("clarifications") or []
 
-    run_notes = RunNotes(
-        questions_asked=[c.question for c in clarifications],
-        answers_given=[c.answer for c in clarifications if c.answer],
-        postings_analyzed=analysis.postings_analyzed,
-        assumptions=[
-            "Analysis and brief are placeholder stubs; postings are fetched live "
-            "when Adzuna is configured."
-        ],
+    questions = [c.question for c in clarifications]
+    answers = [c.answer for c in clarifications if c.answer]
+    assumptions = build_assumptions(
+        postings_count=analysis.postings_analyzed,
+        target=plan_.target_postings,
+        analysis=analysis,
     )
+    errors = list(state.get("errors") or [])
+
+    try:
+        market_brief = generate_brief(
+            role=request.role,
+            location=request.location,
+            analysis=analysis,
+            questions=questions,
+            answers=answers,
+            assumptions=assumptions,
+        )
+    except Exception as exc:
+        errors.append(f"Brief generation failed; used factual fallback: {exc}")
+        market_brief = fallback_brief(
+            role=request.role,
+            location=request.location,
+            analysis=analysis,
+            questions=questions,
+            answers=answers,
+            assumptions=assumptions,
+        )
+
     return {
-        "run_notes": run_notes,
-        "brief": MarketBrief(
-            summary=(
-                f"[Stub] {analysis.postings_analyzed} postings found for "
-                f"{request.role} in {request.location}."
-            ),
-            insights=[],
-            recommendations=Recommendation(
-                suggested_title=request.role, salary_band="n/a", top_skills=[]
-            ),
-            hiring_outlook=HiringOutlook.competitive,
-            outlook_reason="Placeholder until real analysis lands.",
-            run_notes=run_notes,
-        ),
+        "brief": market_brief,
+        "run_notes": market_brief.run_notes,
+        "errors": errors,
         "status": "briefed",
     }

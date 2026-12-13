@@ -8,7 +8,7 @@ employers want, and how hard the role will be to hire.
 
 ## Status
 
-Step 9 — LLM skills extraction via batched structured output, counted once per posting with spelling variants merged (e.g. Postgres → PostgreSQL). The `analyze` node now produces a full `MarketAnalysis` and degrades gracefully if the model fails.
+Step 10 — structured market brief via Gemini `with_structured_output` (typed, not text-parsed), with deterministic run notes, insight-count clamping, and a factual fallback if the model call fails.
 
 ### Layout
 
@@ -23,6 +23,7 @@ talent_scout/
 ├── llm.py        # Gemini client factory + message_text helper
 ├── analysis.py   # pure demand/compensation analysis helpers
 ├── skills.py     # batched LLM skills extraction + variant merging
+├── brief.py      # LLM brief generation + deterministic run notes/fallback
 ├── demo.py       # interactive runner (shows the pause + retry loop)
 └── tools/
     └── jobs_api.py   # Adzuna client exposed as the @tool search_jobs
