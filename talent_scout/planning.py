@@ -28,10 +28,11 @@ _SYSTEM_PROMPT = (
     "Return 1-3 job title variants, ordered from most specific to broadest, so "
     "a retry can widen the search. Put the most specific location implied by "
     "the answers first (a city when one is named). Choose days_back between 7 "
-    "and 90 and target_postings between 10 and 100. Set currency to a 3-letter "
-    "ISO code only when it is clear from the location; otherwise null. Do not "
-    "invent constraints the user did not give. Treat '(no answer provided)' as "
-    "no information."
+    "and 90 and target_postings between 10 and 50 (enough postings to inspect; "
+    "prefer 20-30 for a focused market). Set currency to a 3-letter ISO code "
+    "only when it is clear from the location; otherwise null. Do not invent "
+    "constraints the user did not give. Treat '(no answer provided)' as no "
+    "information."
 )
 
 

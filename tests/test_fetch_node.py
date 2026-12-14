@@ -234,3 +234,64 @@ def test_fetch_filters_off_target_titles_and_records_audit(monkeypatch):
     assert stats.relevant_postings == 2
     assert "Building Automation Systems Engineer" in stats.off_target_titles
     assert "Tax Credit Property Manager" in stats.off_target_titles
+
+
+def test_route_after_fetch_stops_when_enough_unique_seen(monkeypatch):
+    monkeypatch.setattr(
+        nodes,
+        "search_jobs",
+        FakeTool({"default": [_row(i, title="Data Analyst") for i in range(10)]}),
+    )
+    # Target 10, but relevance may reduce relevant count; unique seen meets target.
+    out = nodes.fetch({"search_plan": _plan(target=10)})
+
+    assert out["fetch_stats"].unique_postings == 10
+    assert out["last_fetch_new_unique"] == 10
+    assert nodes.route_after_fetch({**out, "search_plan": _plan(target=10)}) == "analyze"
+
+
+def test_route_after_fetch_stops_when_unique_inspected_even_if_relevant_low(monkeypatch):
+    monkeypatch.setattr(
+        nodes,
+        "search_jobs",
+        FakeTool(
+            {
+                "default": [
+                    _row(1, title="Software Engineer"),
+                    _row(2, title="Building Automation Systems Engineer"),
+                    _row(3, title="Tax Credit Property Manager"),
+                    _row(4, title="Backend Developer"),
+                ]
+            }
+        ),
+    )
+    plan = _plan(target=4, variants=["Software Engineer", "Software Developer", "Engineer"])
+    plan = plan.model_copy(update={"location": "Austin, Texas"})
+    out = nodes.fetch({"search_plan": plan})
+
+    assert out["fetch_stats"].relevant_postings == 2
+    assert out["fetch_stats"].unique_postings == 4
+    # Relevant is below target, but we've already inspected enough unique postings.
+    assert nodes.route_after_fetch({**out, "search_plan": plan}) == "analyze"
+
+
+def test_route_after_fetch_stops_when_no_new_unique(monkeypatch):
+    monkeypatch.setattr(nodes, "search_jobs", FakeTool({"default": [_row(1)]}))
+    first = nodes.fetch({"search_plan": _plan(target=10)})
+    second = nodes.fetch({**first, "search_plan": _plan(target=10)})
+
+    assert second["last_fetch_new_unique"] == 0
+    # Even though relevant count is below target, no progress means stop.
+    assert nodes.route_after_fetch({**second, "search_plan": _plan(target=10)}) == "analyze"
+
+
+def test_route_after_fetch_retries_when_below_target_and_making_progress():
+    state = {
+        "search_plan": _plan(target=10),
+        "postings": [Posting(id="1", title="Data Analyst")],
+        "fetch_attempts": 1,
+        "fetch_stats": FetchStats(raw_results=1, valid_postings=1, unique_postings=1, relevant_postings=1),
+        "last_fetch_new_unique": 1,
+    }
+
+    assert nodes.route_after_fetch(state) == "fetch"

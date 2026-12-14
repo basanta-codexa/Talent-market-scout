@@ -405,6 +405,7 @@ def fetch(state: AgentState) -> dict:
         "sightings": sightings,
         "fetch_stats": stats,
         "fetch_attempts": attempt + 1,
+        "last_fetch_new_unique": attempt_stats.unique_postings,
         "errors": errors,
         "status": (
             f"fetched attempt {attempt + 1} ({len(postings)} relevant postings)"
@@ -418,8 +419,18 @@ def route_after_fetch(state: AgentState) -> Literal["fetch", "analyze"]:
     postings = state.get("postings") or []
     attempts = state.get("fetch_attempts", 0)
     retries_used = max(0, attempts - 1)
+    stats = state.get("fetch_stats")
+    unique_seen = stats.unique_postings if stats is not None else len(postings)
+    last_new_unique = state.get("last_fetch_new_unique")
 
+    # Enough relevant postings collected.
     if len(postings) >= plan_.target_postings:
+        return "analyze"
+    # Enough postings inspected (relevance filtering may remove many).
+    if unique_seen >= plan_.target_postings:
+        return "analyze"
+    # No progress after a retry; further broadening is unlikely to help.
+    if retries_used >= 1 and last_new_unique is not None and last_new_unique <= 0:
         return "analyze"
     if retries_used < MAX_RETRIES:
         return "fetch"

@@ -44,6 +44,7 @@ class AgentState(TypedDict, total=False):
     fetch_attempts: int  # 0..2; incremented each time we broaden the search
     sightings: dict[str, int]  # posting id -> times seen across queries (dedupe)
     fetch_stats: FetchStats  # raw / valid / rejected / deduplicated counts
+    last_fetch_new_unique: int  # new unique postings seen in the latest fetch attempt
 
     # --- Analysis (Step 4) -------------------------------------------------
     analysis: MarketAnalysis
