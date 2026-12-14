@@ -11,19 +11,23 @@
   },
   "clarifications": [
     {
-      "question": "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
+      "question": "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
       "answer": "Software engineer"
     },
     {
-      "question": "Which city or region in Texas are you targeting, or is statewide okay?",
+      "question": "Could you specify a city or region within Texas?",
       "answer": "Austin"
+    },
+    {
+      "question": "What level of seniority is required for this role?",
+      "answer": "(no answer provided)"
     }
   ],
   "search_plan": {
     "title_variants": [
+      "Austin Software Engineer",
       "Software Engineer",
-      "Software Developer",
-      "Engineer"
+      "Software Developer"
     ],
     "location": "Austin, Texas",
     "days_back": 30,
@@ -35,6 +39,7 @@
     "demand": {
       "total_postings": 50,
       "recent_postings": 50,
+      "distinct_employers": 29,
       "top_employers": [
         {
           "employer": "Oracle",
@@ -320,8 +325,8 @@
         "count": 3,
         "posting_ids": [
           "6002718685",
-          "6002443309",
-          "6001449944"
+          "6002718465",
+          "6002443309"
         ]
       },
       {
@@ -333,7 +338,15 @@
         ]
       },
       {
-        "skill": "Schneider Electric Ecostruxure Building operation system",
+        "skill": "GPU",
+        "count": 2,
+        "posting_ids": [
+          "6002442420",
+          "6002442083"
+        ]
+      },
+      {
+        "skill": "Siemens Building Automation System",
         "count": 1,
         "posting_ids": [
           "6003005635"
@@ -347,14 +360,14 @@
         ]
       },
       {
-        "skill": "Siemens Building automation system",
+        "skill": "Johnson Controls",
         "count": 1,
         "posting_ids": [
           "6003005635"
         ]
       },
       {
-        "skill": "Johnson Controls",
+        "skill": "Schneider Electric Ecostruxure Building Operation",
         "count": 1,
         "posting_ids": [
           "6003005635"
@@ -396,10 +409,10 @@
         ]
       },
       {
-        "skill": "Cloud",
+        "skill": "Google Gemini",
         "count": 1,
         "posting_ids": [
-          "6002289403"
+          "6002442977"
         ]
       },
       {
@@ -410,21 +423,7 @@
         ]
       },
       {
-        "skill": "SQL",
-        "count": 1,
-        "posting_ids": [
-          "6002289368"
-        ]
-      },
-      {
         "skill": "Trino",
-        "count": 1,
-        "posting_ids": [
-          "6002289368"
-        ]
-      },
-      {
-        "skill": "API",
         "count": 1,
         "posting_ids": [
           "6002289368"
@@ -438,6 +437,13 @@
         ]
       },
       {
+        "skill": "SQL",
+        "count": 1,
+        "posting_ids": [
+          "6002289368"
+        ]
+      },
+      {
         "skill": "Kubernetes",
         "count": 1,
         "posting_ids": [
@@ -445,14 +451,7 @@
         ]
       },
       {
-        "skill": "Robotics",
-        "count": 1,
-        "posting_ids": [
-          "6002285769"
-        ]
-      },
-      {
-        "skill": "Artificial Intelligence",
+        "skill": "AI",
         "count": 1,
         "posting_ids": [
           "6001449944"
@@ -463,11 +462,11 @@
     "batch_count": 2
   },
   "brief": {
-    "summary": "Analysis of 50 Software Engineer postings in Austin, Texas reveals Oracle and Amazon as the top hiring employers with a median annual salary of 152,000 USD.",
+    "summary": "Analysis of 50 Austin Software Engineer postings across 29 distinct employers shows a median annual salary of 152,000 USD, with 30% of postings disclosing pay.",
     "insights": [
       {
-        "statement": "Oracle is the most active hiring employer with 7 postings.",
-        "confidence": "high",
+        "statement": "Oracle is the top hiring employer with 7 active job postings.",
+        "confidence": "medium",
         "supporting_postings": 7,
         "evidence_ids": [
           "6002718685",
@@ -480,7 +479,7 @@
         ]
       },
       {
-        "statement": "Amazon follows as a major employer with 6 postings.",
+        "statement": "Amazon has 6 active job postings in the region.",
         "confidence": "medium",
         "supporting_postings": 6,
         "evidence_ids": [
@@ -494,38 +493,38 @@
       }
     ],
     "recommendations": {
-      "suggested_title": "Software Engineer",
+      "suggested_title": "Austin Software Engineer",
       "salary_band": "111,300 - 169,025 USD",
       "top_skills": [
         "Oracle Cloud Infrastructure",
-        "Java"
+        "Java",
+        "GPU",
+        "AWS",
+        "Kubernetes"
       ]
     },
     "hiring_outlook": "Competitive",
-    "outlook_reason": "High activity concentrated among major tech employers like Oracle and Amazon.",
+    "outlook_reason": "50 postings from 29 named employers, with 100% published recently, indicate an active market.",
     "outlook_evidence_ids": [
+      "6003005635",
+      "6002985313",
+      "6002956991",
+      "6002820494",
       "6002718685",
       "6002718616",
       "6002718582",
-      "6002718465",
-      "6002718464",
-      "6002718407",
-      "6001449944",
-      "6002496828",
-      "6002467849",
-      "6002350218",
-      "6002288583",
-      "6002285769",
-      "6002238844"
+      "6002718465"
     ],
     "run_notes": {
       "questions_asked": [
-        "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
-        "Which city or region in Texas are you targeting, or is statewide okay?"
+        "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+        "Could you specify a city or region within Texas?",
+        "What level of seniority is required for this role?"
       ],
       "answers_given": [
         "Software engineer",
-        "Austin"
+        "Austin",
+        "(no answer provided)"
       ],
       "postings_analyzed": 50,
       "assumptions": [
@@ -881,7 +880,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002496828?se=ckTxp2r38RGtX7yeciEipw&v=F8EC22F9C735DD925572F2085FA206CAB795D15B",
+      "url": "https://www.adzuna.com/land/ad/6002496828?se=6vurgm738RGpWPUvT7g7xg&v=F8EC22F9C735DD925572F2085FA206CAB795D15B",
       "salary_min": 148700.0,
       "salary_max": 201200.0,
       "salary_currency": "USD",
@@ -923,7 +922,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002467849?se=ckTxp2r38RGtX7yeciEipw&v=E6B7E4FEA2DEEAB727558CD27CF9A466B4DA5327",
+      "url": "https://www.adzuna.com/land/ad/6002467849?se=6vurgm738RGpWPUvT7g7xg&v=E6B7E4FEA2DEEAB727558CD27CF9A466B4DA5327",
       "salary_min": 166300.0,
       "salary_max": 225000.0,
       "salary_currency": "USD",
@@ -937,7 +936,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002449479?se=ckTxp2r38RGtX7yeciEipw&v=DB39A7E67D5BBEFB2B372324098E456219984BC5",
+      "url": "https://www.adzuna.com/land/ad/6002449479?se=6vurgm738RGpWPUvT7g7xg&v=DB39A7E67D5BBEFB2B372324098E456219984BC5",
       "salary_min": 141244.5,
       "salary_max": 141244.5,
       "salary_currency": "USD",
@@ -1077,7 +1076,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002427581?se=ckTxp2r38RGtX7yeciEipw&v=E01DE5A9F945A352EC206FC631B30804684AD68D",
+      "url": "https://www.adzuna.com/land/ad/6002427581?se=6vurgm738RGpWPUvT7g7xg&v=E01DE5A9F945A352EC206FC631B30804684AD68D",
       "salary_min": 131926.1,
       "salary_max": 131926.1,
       "salary_currency": "USD",
@@ -1091,7 +1090,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002350218?se=ckTxp2r38RGtX7yeciEipw&v=9EF3DAAC131D16F06323A113A522221554D7D930",
+      "url": "https://www.adzuna.com/land/ad/6002350218?se=6vurgm738RGpWPUvT7g7xg&v=9EF3DAAC131D16F06323A113A522221554D7D930",
       "salary_min": 143700.0,
       "salary_max": 194400.0,
       "salary_currency": "USD",
@@ -1133,7 +1132,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002288583?se=ckTxp2r38RGtX7yeciEipw&v=06DD71E1F44279CB04DA22A08C65EB6D70582872",
+      "url": "https://www.adzuna.com/land/ad/6002288583?se=6vurgm738RGpWPUvT7g7xg&v=06DD71E1F44279CB04DA22A08C65EB6D70582872",
       "salary_min": 129200.0,
       "salary_max": 174800.0,
       "salary_currency": "USD",
@@ -1147,7 +1146,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002285769?se=ckTxp2r38RGtX7yeciEipw&v=5261BF30BBA78D922A123BE140CB924B87D4EF9E",
+      "url": "https://www.adzuna.com/land/ad/6002285769?se=6vurgm738RGpWPUvT7g7xg&v=5261BF30BBA78D922A123BE140CB924B87D4EF9E",
       "salary_min": 78200.0,
       "salary_max": 136900.0,
       "salary_currency": "USD",
@@ -1189,7 +1188,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002238844?se=ckTxp2r38RGtX7yeciEipw&v=BDB2995ED3A37E5AE7AE079FA3B1BEFA8A78BE82",
+      "url": "https://www.adzuna.com/land/ad/6002238844?se=6vurgm738RGpWPUvT7g7xg&v=BDB2995ED3A37E5AE7AE079FA3B1BEFA8A78BE82",
       "salary_min": 136600.0,
       "salary_max": 184800.0,
       "salary_currency": "USD",
@@ -1203,7 +1202,7 @@
       "location": "Austin, Travis County",
       "published_date": "2026-12-13",
       "source": "adzuna",
-      "url": "https://www.adzuna.com/land/ad/6002207524?se=ckTxp2r38RGtX7yeciEipw&v=AB3F04C003F06DE0706D048ED77391658307BAAD",
+      "url": "https://www.adzuna.com/land/ad/6002207524?se=6vurgm738RGpWPUvT7g7xg&v=AB3F04C003F06DE0706D048ED77391658307BAAD",
       "salary_min": 111200.0,
       "salary_max": 192800.0,
       "salary_currency": "USD",
@@ -1241,12 +1240,14 @@
   ],
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
-      "Which city or region in Texas are you targeting, or is statewide okay?"
+      "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+      "Could you specify a city or region within Texas?",
+      "What level of seniority is required for this role?"
     ],
     "answers_given": [
       "Software engineer",
-      "Austin"
+      "Austin",
+      "(no answer provided)"
     ],
     "postings_analyzed": 50,
     "assumptions": [

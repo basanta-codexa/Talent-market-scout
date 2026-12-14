@@ -223,6 +223,7 @@ def analyze_demand(
     return DemandAnalysis(
         total_postings=len(postings),
         recent_postings=len(recent_ids),
+        distinct_employers=len(employer_ids),
         top_employers=top_employers,
         posting_ids=[posting.id for posting in postings],
         recent_posting_ids=recent_ids,

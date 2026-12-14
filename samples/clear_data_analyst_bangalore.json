@@ -12,7 +12,8 @@
   "clarifications": [],
   "search_plan": {
     "title_variants": [
-      "Data Analyst"
+      "Data Analyst",
+      "Junior Data Analyst"
     ],
     "location": "Bangalore",
     "days_back": 30,
@@ -24,6 +25,7 @@
     "demand": {
       "total_postings": 50,
       "recent_postings": 50,
+      "distinct_employers": 43,
       "top_employers": [
         {
           "employer": "Infosys Limited",
@@ -229,17 +231,6 @@
         ]
       },
       {
-        "skill": "AI",
-        "count": 5,
-        "posting_ids": [
-          "6002736586",
-          "6002068519",
-          "6001449747",
-          "5999963941",
-          "5996916287"
-        ]
-      },
-      {
         "skill": "Python",
         "count": 5,
         "posting_ids": [
@@ -261,46 +252,12 @@
         ]
       },
       {
-        "skill": "Machine Learning",
-        "count": 3,
-        "posting_ids": [
-          "6002736586",
-          "6000792623",
-          "5998080541"
-        ]
-      },
-      {
-        "skill": "Business Intelligence",
-        "count": 3,
-        "posting_ids": [
-          "6002220974",
-          "6002218969",
-          "6001461608"
-        ]
-      },
-      {
         "skill": "Power BI",
         "count": 3,
         "posting_ids": [
           "5998138358",
           "5998125029",
           "5996767200"
-        ]
-      },
-      {
-        "skill": "GenAI",
-        "count": 2,
-        "posting_ids": [
-          "6002218516",
-          "5999632139"
-        ]
-      },
-      {
-        "skill": "Generative AI",
-        "count": 2,
-        "posting_ids": [
-          "6000792623",
-          "5998080541"
         ]
       },
       {
@@ -317,34 +274,6 @@
         "posting_ids": [
           "5996916470",
           "5996474925"
-        ]
-      },
-      {
-        "skill": "Data Warehouse",
-        "count": 1,
-        "posting_ids": [
-          "6002068587"
-        ]
-      },
-      {
-        "skill": "Oracle",
-        "count": 1,
-        "posting_ids": [
-          "6001451866"
-        ]
-      },
-      {
-        "skill": "OCI Data Flow",
-        "count": 1,
-        "posting_ids": [
-          "6001451866"
-        ]
-      },
-      {
-        "skill": "Exadata",
-        "count": 1,
-        "posting_ids": [
-          "6001451866"
         ]
       },
       {
@@ -383,20 +312,6 @@
         ]
       },
       {
-        "skill": "MDM",
-        "count": 1,
-        "posting_ids": [
-          "6000798398"
-        ]
-      },
-      {
-        "skill": "ELT",
-        "count": 1,
-        "posting_ids": [
-          "6000607373"
-        ]
-      },
-      {
         "skill": "Quantexa",
         "count": 1,
         "posting_ids": [
@@ -409,16 +324,106 @@
         "posting_ids": [
           "5998965560"
         ]
+      },
+      {
+        "skill": "Excel",
+        "count": 1,
+        "posting_ids": [
+          "5998138358"
+        ]
+      },
+      {
+        "skill": "GIS",
+        "count": 1,
+        "posting_ids": [
+          "5998119869"
+        ]
+      },
+      {
+        "skill": "Microsoft SQL Server",
+        "count": 1,
+        "posting_ids": [
+          "5997131709"
+        ]
+      },
+      {
+        "skill": "Azure Databricks",
+        "count": 1,
+        "posting_ids": [
+          "5997131709"
+        ]
+      },
+      {
+        "skill": "Azure Data Factory",
+        "count": 1,
+        "posting_ids": [
+          "5997131709"
+        ]
+      },
+      {
+        "skill": "Azure",
+        "count": 1,
+        "posting_ids": [
+          "5996916470"
+        ]
+      },
+      {
+        "skill": "AI",
+        "count": 1,
+        "posting_ids": [
+          "5996916287"
+        ]
+      },
+      {
+        "skill": "Apache Spark",
+        "count": 1,
+        "posting_ids": [
+          "5996474925"
+        ]
+      },
+      {
+        "skill": "Snowflake",
+        "count": 1,
+        "posting_ids": [
+          "5996474925"
+        ]
+      },
+      {
+        "skill": "dbt",
+        "count": 1,
+        "posting_ids": [
+          "5996474925"
+        ]
+      },
+      {
+        "skill": "Salesforce",
+        "count": 1,
+        "posting_ids": [
+          "5996255177"
+        ]
       }
     ],
     "postings_analyzed": 50,
     "batch_count": 2
   },
   "brief": {
-    "summary": "Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary of 1,575,000 INR, with top demand centered around ETL and SQL skills.",
+    "summary": "Analysis of 50 Data Analyst postings in Bangalore reveals top employing companies such as Infosys Limited and Natwest Group, with ETL, SQL, and Python being the most in-demand skills.",
     "insights": [
       {
-        "statement": "ETL is the most frequently requested skill across the analyzed postings.",
+        "statement": "Infosys Limited and Natwest Group are among the top employers, each accounting for 3 postings.",
+        "confidence": "medium",
+        "supporting_postings": 6,
+        "evidence_ids": [
+          "6002068587",
+          "6000607373",
+          "5996916470",
+          "5999909269",
+          "5998142741",
+          "5996267859"
+        ]
+      },
+      {
+        "statement": "ETL is the most mentioned skill, appearing in 7 postings.",
         "confidence": "medium",
         "supporting_postings": 7,
         "evidence_ids": [
@@ -427,11 +432,12 @@
           "5999909269",
           "5998142741",
           "5998125029",
-          "5996916470"
+          "5996916470",
+          "5996267859"
         ]
       },
       {
-        "statement": "SQL is heavily demanded by employers for Data Analyst roles.",
+        "statement": "SQL is featured as a required skill in 6 postings.",
         "confidence": "medium",
         "supporting_postings": 6,
         "evidence_ids": [
@@ -442,24 +448,42 @@
           "5998119869",
           "5996767200"
         ]
+      },
+      {
+        "statement": "Python is requested across 5 postings.",
+        "confidence": "medium",
+        "supporting_postings": 5,
+        "evidence_ids": [
+          "6000805227",
+          "5998119869",
+          "5997131709",
+          "5996916470",
+          "5996474925"
+        ]
       }
     ],
     "recommendations": {
       "suggested_title": "Data Analyst",
-      "salary_band": "1,512,500 - 1,637,500 INR",
+      "salary_band": "INR 1,512,500 - 1,637,500",
       "top_skills": [
         "ETL",
         "SQL",
-        "AI",
         "Python",
-        "PySpark"
+        "PySpark",
+        "Power BI"
       ]
     },
     "hiring_outlook": "Competitive",
-    "outlook_reason": "Only 4% of postings disclose advertised pay, indicating a tight market with limited salary transparency.",
+    "outlook_reason": "50 postings from 43 named employers, with 100% published recently, indicate an active market.",
     "outlook_evidence_ids": [
-      "5997996462",
-      "5996474932"
+      "6002736586",
+      "6002221089",
+      "6002220974",
+      "6002218969",
+      "6002218516",
+      "6002068587",
+      "6002068519",
+      "6001461608"
     ],
     "run_notes": {
       "questions_asked": [],

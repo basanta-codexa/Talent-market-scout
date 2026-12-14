@@ -147,6 +147,9 @@ class EmployerCount(BaseModel):
 class DemandAnalysis(BaseModel):
     total_postings: int = Field(..., ge=0)
     recent_postings: int = Field(0, ge=0)
+    distinct_employers: int = Field(
+        0, ge=0, description="Postings with a named employer, counted once each."
+    )
     top_employers: list[EmployerCount] = Field(default_factory=list)
     posting_ids: list[str] = Field(default_factory=list)
     recent_posting_ids: list[str] = Field(default_factory=list)

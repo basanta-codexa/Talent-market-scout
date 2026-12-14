@@ -24,6 +24,13 @@ Posting IDs flow through the analysis and the brief:
 - IDs invented by the model are discarded and replaced with real postings from the register,
   so every citation resolves to a record in the appendix.
 
+Confidence and the hiring outlook are computed from the verified evidence, not chosen by the
+model. Confidence uses the cited postings and their employer breadth (`low` below 3 postings
+or one employer, `medium` for 3–9 across at least two employers, `high` for 10+ across at
+least two); a claim that is explicitly about one employer is scored on that employer's
+postings. The outlook is `Favourable` for a thin or stale market, `Hard to fill` when one
+employer holds at least half the postings, and `Competitive` otherwise.
+
 The `fetch_stats` block preserves the audit trail: `raw_results`, `valid_postings`,
 `rejected_postings`, `duplicates_removed` and `unique_postings`. In both runs below, the API
 returned 50 valid, unique rows, so the unique count equals the raw count.
@@ -53,7 +60,9 @@ What happened:
   INR 1,575,000 median is directional.
 - Top employers: Infosys Limited (3), Natwest Group (3), Cisco (2), BlackRock (2),
   Kadel Labs (2).
-- Top skills: ETL (7), SQL (6), AI (5), Python (5), PySpark (4).
+- Top skills: ETL (7), SQL (6), Python (5), PySpark (4), Power BI (3).
+- All four insights are **medium** confidence (5–7 cited postings each); the outlook is
+  **Competitive** (50 postings, 43 employers, all recent).
 
 ## 2. Ambiguous request — `Engineer, Texas`
 
@@ -68,15 +77,20 @@ python -m scripts.generate_samples `
 
 What happened:
 
-- Intake paused and asked **two** questions: engineering discipline and city/region.
-- The answers changed the search: the plan uses `Software Engineer`, `Software Developer`
-  and `Engineer` in `Austin, Texas`, 30 days, target 50, USD.
+- Intake paused and asked **three** questions: engineering discipline, city/region and
+  seniority. The first two were answered; the seniority answer was left blank and recorded
+  as `(no answer provided)`.
+- The answers changed the search: the plan uses `Austin Software Engineer`, `Software
+  Engineer` and `Software Developer` in `Austin, Texas`, 30 days, target 50, USD.
 - The plan paused for approval before any fetch, then one fetch attempt returned 50
   postings with no errors: raw 50, valid 50, rejected 0, duplicates 0, unique 50.
   Country inference sent the query to the US Adzuna endpoint.
 - 2 skill batches. 15 postings disclosed usable advertised pay (30%); 35 carried
   Adzuna-predicted pay and are excluded from the salary statistics.
 - Top employers: Oracle (7), Amazon (6), Deloitte (3), Accenture (3), NVIDIA (3).
+- Oracle's 7 postings and Amazon's 6 are **medium** confidence: both claims are about a
+  single employer, so they are scored on that employer's verified postings. The outlook is
+  **Competitive** (50 postings, 29 employers, all recent).
 
 ## Reproducing
 

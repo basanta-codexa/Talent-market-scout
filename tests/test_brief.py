@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from talent_scout.brief import (
     BriefDraft,
+    InsightDraft,
     build_assumptions,
     build_evidence_index,
     build_facts,
@@ -16,7 +17,6 @@ from talent_scout.models import (
     DemandAnalysis,
     EmployerCount,
     HiringOutlook,
-    Insight,
     MarketAnalysis,
     PostingEvidence,
     Recommendation,
@@ -30,6 +30,7 @@ def _analysis(**overrides) -> MarketAnalysis:
         demand=DemandAnalysis(
             total_postings=20,
             recent_postings=15,
+            distinct_employers=3,
             posting_ids=[str(i) for i in range(1, 21)],
             recent_posting_ids=[str(i) for i in range(1, 16)],
             top_employers=[
@@ -91,9 +92,8 @@ def _draft() -> BriefDraft:
     return BriefDraft(
         summary="A solid market.",
         insights=[
-            Insight(
+            InsightDraft(
                 statement="SQL is common.",
-                confidence=Confidence.high,
                 supporting_postings=999,
             )
         ],
@@ -102,8 +102,6 @@ def _draft() -> BriefDraft:
             salary_band="INR 8-12L",
             top_skills=["SQL"],
         ),
-        hiring_outlook=HiringOutlook.competitive,
-        outlook_reason="Many employers are hiring.",
     )
 
 
@@ -123,6 +121,7 @@ def test_generate_brief_composes_run_notes_and_clamps_counts():
     assert brief.run_notes.postings_analyzed == 20
     assert brief.run_notes.assumptions == ["test assumption"]
     assert brief.insights[0].supporting_postings == 20  # clamped from 999
+    assert brief.insights[0].confidence == Confidence.high
     assert brief.hiring_outlook == HiringOutlook.competitive
 
 
@@ -224,7 +223,10 @@ def test_generate_brief_drops_invented_evidence_ids():
         llm=_FakeLLM(draft),
     )
 
-    assert brief.insights[0].evidence_ids == ["1", "2"]
+    assert brief.insights[0].evidence_ids == ["1", "2", "3", "4", "5"]
+    assert "invented" not in brief.insights[0].evidence_ids
+    # Five real postings across two employers is medium confidence, not high.
+    assert brief.insights[0].confidence == Confidence.medium
 
 
 def test_generate_brief_links_insight_to_real_postings_when_model_omits_ids():
@@ -250,9 +252,6 @@ def test_generate_brief_links_insight_to_real_postings_when_model_omits_ids():
 
 
 def test_generate_brief_attaches_outlook_evidence_from_real_postings():
-    draft = _draft()
-    draft.outlook_evidence_ids = ["invented"]
-
     brief = generate_brief(
         role="Data Analyst",
         location="Bangalore",
@@ -261,10 +260,12 @@ def test_generate_brief_attaches_outlook_evidence_from_real_postings():
         answers=[],
         assumptions=[],
         evidence=_evidence(),
-        llm=_FakeLLM(draft),
+        llm=_FakeLLM(_draft()),
     )
 
     assert brief.outlook_evidence_ids == ["1", "2", "3", "4", "5"]
+    valid = {item.posting_id for item in _evidence()}
+    assert set(brief.outlook_evidence_ids) <= valid
 
 
 def test_generate_brief_without_evidence_register_keeps_model_ids():
@@ -282,3 +283,47 @@ def test_generate_brief_without_evidence_register_keeps_model_ids():
     )
 
     assert brief.insights[0].evidence_ids == ["kept"]
+
+
+def test_generate_brief_scores_an_employer_claim_from_its_own_postings():
+    draft = _draft()
+    draft.insights[0] = InsightDraft(
+        statement="Acme is hiring.", supporting_postings=4
+    )
+
+    brief = generate_brief(
+        role="Data Analyst",
+        location="Bangalore",
+        analysis=_analysis(),
+        questions=[],
+        answers=[],
+        assumptions=[],
+        evidence=_evidence(),
+        llm=_FakeLLM(draft),
+    )
+
+    # All four cited postings are Acme's, which is the claim itself, so this is
+    # medium confidence rather than the single-employer low band.
+    assert brief.insights[0].evidence_ids == ["1", "2", "3", "4"]
+    assert brief.insights[0].confidence == Confidence.medium
+
+
+def test_generate_brief_keeps_a_market_claim_with_one_employer_low():
+    draft = _draft()
+    draft.insights[0] = InsightDraft(
+        statement="SQL is common.", supporting_postings=4
+    )
+
+    brief = generate_brief(
+        role="Data Analyst",
+        location="Bangalore",
+        analysis=_analysis(),
+        questions=[],
+        answers=[],
+        assumptions=[],
+        evidence=_evidence(),
+        llm=_FakeLLM(draft),
+    )
+
+    assert brief.insights[0].evidence_ids == ["1", "2", "3", "4"]
+    assert brief.insights[0].confidence == Confidence.low

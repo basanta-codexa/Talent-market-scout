@@ -28,10 +28,19 @@ correctness: salary annualisation, quartiles, pay-disclosure share, recency, emp
 counts, deduplication, "count a skill once per posting", and the run notes. Every aggregate
 keeps the posting IDs behind it, and a compact evidence register (ID, title, employer,
 location, date, source, link) is built from the deduplicated postings. The brief may cite only
-IDs from that register; invented IDs are dropped and replaced with real postings. The jobs API
-is a real `@tool` bound with `bind_tools`; the model chooses the first attempt's tool calls
-(capped at two). Retries and fallbacks are deterministic so a bad plan cannot exhaust the
-limited Adzuna quota.
+IDs from that register; invented IDs are dropped and replaced with real postings.
+
+Confidence is not a model output. Each insight's citations are validated, topped up with
+statement-relevant postings from the register, and scored in code: fewer than 3 postings, or
+a market-wide claim supported by a single employer, is **low**; 3–9 across at least two
+employers is **medium**; and 10 or more across at least two employers is **high**. A claim
+that is explicitly about one employer is scored on that employer's postings instead. The
+hiring outlook is derived the same way: fewer than 5 postings or under 30% recent is
+**Favourable**, one employer holding at least half the postings is **Hard to fill**, and an
+active market with several employers is **Competitive**. The model cannot set either label.
+The jobs API is also a real `@tool` bound with `bind_tools`; the model chooses the first
+attempt's tool calls (capped at two). Retries and fallbacks are deterministic so a bad plan
+cannot exhaust the limited Adzuna quota.
 
 ## Human-in-the-loop
 
@@ -72,10 +81,11 @@ checkpoint thread.
 - **Deduplication is by Adzuna ID only.** The same role cross-posted by several agencies
   keeps separate IDs, which can inflate volume and employer counts.
 - **Model variance and resilience limits.** Question and prose wording change between
-  runs; confidence thresholds are heuristics. LLM failures fall back to a second provider
-  or a factual brief, but there is no exponential backoff/queue for sustained 429s, and
-  tool-calling has no fallback provider. `MemorySaver` is in-process, so paused runs are
-  lost on restart.
+  runs; confidence and outlook are deterministic heuristics, so their thresholds are
+  judgement calls even though the labels themselves are reproducible. LLM failures fall
+  back to a second provider or a factual brief, but there is no exponential backoff/queue
+  for sustained 429s, and tool-calling has no fallback provider. `MemorySaver` is
+  in-process, so paused runs are lost on restart.
 
 ## What's next
 
@@ -86,4 +96,4 @@ from ad text, add FX conversion, fuzzy cross-publisher deduplication, and releva
 so broad titles such as "Engineer" do not pull in unrelated adverts. Finally, a golden-set
 evaluation harness with schema and coverage assertions would make prompt changes safe.
 
-The repository has 131 offline tests and two live sample runs in `samples/`.
+The repository has 150 offline tests and two live sample runs in `samples/`.

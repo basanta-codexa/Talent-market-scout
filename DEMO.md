@@ -13,7 +13,7 @@ ambiguous request live, and explain the key design decisions. Keep it under thre
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pytest -q          # optional quick confidence check: 131 passed
+python -m pytest -q          # optional quick confidence check: 150 passed
 ```
 
 Prefer to record the web UI? Run `streamlit run app.py`; it shows the same two pauses as
@@ -74,8 +74,9 @@ too few postings. Both pauses ride the same checkpoint thread."
 number traces to real postings: the fetch audit shows raw, valid, rejected, duplicate and
 unique counts; each insight cites posting IDs that link to the advert; the outlook cites its
 evidence; and the appendix is the compact evidence register. The model may only cite IDs it
-was given — invented ones are dropped. Both samples were regenerated as full live runs
-through both pauses."
+was given — invented ones are dropped. Confidence and the hiring outlook are computed in code
+from the verified evidence, so the model can't overstate them. Both samples were regenerated
+as full live runs through both pauses."
 
 ## 1:55–2:25 — The interesting code
 
@@ -104,7 +105,7 @@ Country selection is heuristic, and dedupe is by Adzuna ID, so cross-posted jobs
 inflate volume. With more time I'd add durable checkpoints, fuller descriptions, relevance
 filtering for broad titles and a golden-set evaluation."
 
-**Close:** "131 offline tests, no network needed; two live samples in `samples/`."
+**Close:** "150 offline tests, no network needed; two live samples in `samples/`."
 
 ---
 

@@ -9,11 +9,8 @@ from __future__ import annotations
 from datetime import date
 
 from talent_scout.analysis import analyze_postings, build_evidence
-from talent_scout.brief import BriefDraft, generate_brief
+from talent_scout.brief import BriefDraft, InsightDraft, generate_brief
 from talent_scout.models import (
-    Confidence,
-    HiringOutlook,
-    Insight,
     Posting,
     Recommendation,
     SalaryPeriod,
@@ -79,23 +76,18 @@ def _draft() -> BriefDraft:
     return BriefDraft(
         summary="Compact market.",
         insights=[
-            Insight(
+            InsightDraft(
                 statement="SQL appears in several postings.",
-                confidence=Confidence.medium,
                 supporting_postings=2,
                 evidence_ids=["10", "unknown"],
             ),
-            Insight(
+            InsightDraft(
                 statement="Acme is hiring.",
-                confidence=Confidence.low,
                 supporting_postings=2,
                 evidence_ids=["999"],
             ),
         ],
         recommendations=Recommendation(suggested_title="Data Analyst", salary_band="n/a"),
-        hiring_outlook=HiringOutlook.competitive,
-        outlook_reason="Some employers are hiring.",
-        outlook_evidence_ids=["not-real"],
     )
 
 
@@ -129,7 +121,6 @@ def test_every_cited_id_resolves_to_a_registered_posting():
     assert cited <= valid
     assert "unknown" not in cited
     assert "999" not in cited
-    assert "not-real" not in cited
 
 
 def test_supporting_count_covers_the_postings_it_cites():

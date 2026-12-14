@@ -293,6 +293,7 @@ def test_demand_counts_recency_and_top_employers():
 
     assert demand.total_postings == 4
     assert demand.recent_postings == 2  # Dec 10 and Dec 12 are within 30 days
+    assert demand.distinct_employers == 2  # Acme and Beta; the blank one is ignored
     assert demand.posting_ids == ["1", "2", "3", "4"]
     assert demand.recent_posting_ids == ["1", "3"]
     assert demand.top_employers[0].employer == "Acme"

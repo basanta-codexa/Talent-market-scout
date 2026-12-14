@@ -4,7 +4,7 @@
 
 ## Summary
 
-Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary of 1,575,000 INR, with top demand centered around ETL and SQL skills.
+Analysis of 50 Data Analyst postings in Bangalore reveals top employing companies such as Infosys Limited and Natwest Group, with ETL, SQL, and Python being the most in-demand skills.
 
 ## Market snapshot
 
@@ -40,14 +40,14 @@ Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary
 | --- | --- |
 | ETL | 7 |
 | SQL | 6 |
-| AI | 5 |
 | Python | 5 |
 | PySpark | 4 |
-| Machine Learning | 3 |
-| Business Intelligence | 3 |
 | Power BI | 3 |
-| GenAI | 2 |
-| Generative AI | 2 |
+| AWS | 2 |
+| Databricks | 2 |
+| Oracle Cloud Infrastructure | 1 |
+| Apache Iceberg | 1 |
+| PL/SQL | 1 |
 
 ## Employers hiring most
 
@@ -59,18 +59,20 @@ Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary
 
 ## Key insights
 
-- **[medium]** ETL is the most frequently requested skill across the analyzed postings. *(7 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6000607373](https://www.adzuna.in/details/6000607373), [5999909269](https://www.adzuna.in/details/5999909269), [5998142741](https://www.adzuna.in/details/5998142741), [5998125029](https://www.adzuna.in/details/5998125029), +1 more)*
-- **[medium]** SQL is heavily demanded by employers for Data Analyst roles. *(6 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6001451866](https://www.adzuna.in/details/6001451866), [6000805227](https://www.adzuna.in/details/6000805227), [5998125029](https://www.adzuna.in/details/5998125029), [5998119869](https://www.adzuna.in/details/5998119869), +1 more)*
+- **[medium]** Infosys Limited and Natwest Group are among the top employers, each accounting for 3 postings. *(6 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6000607373](https://www.adzuna.in/details/6000607373), [5996916470](https://www.adzuna.in/details/5996916470), [5999909269](https://www.adzuna.in/details/5999909269), [5998142741](https://www.adzuna.in/details/5998142741), +1 more)*
+- **[medium]** ETL is the most mentioned skill, appearing in 7 postings. *(7 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6000607373](https://www.adzuna.in/details/6000607373), [5999909269](https://www.adzuna.in/details/5999909269), [5998142741](https://www.adzuna.in/details/5998142741), [5998125029](https://www.adzuna.in/details/5998125029), +2 more)*
+- **[medium]** SQL is featured as a required skill in 6 postings. *(6 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6001451866](https://www.adzuna.in/details/6001451866), [6000805227](https://www.adzuna.in/details/6000805227), [5998125029](https://www.adzuna.in/details/5998125029), [5998119869](https://www.adzuna.in/details/5998119869), +1 more)*
+- **[medium]** Python is requested across 5 postings. *(5 posting(s); evidence: [6000805227](https://www.adzuna.in/details/6000805227), [5998119869](https://www.adzuna.in/details/5998119869), [5997131709](https://www.adzuna.in/details/5997131709), [5996916470](https://www.adzuna.in/details/5996916470), [5996474925](https://www.adzuna.in/details/5996474925))*
 
 ## Recommendations
 
 - **Suggested title:** Data Analyst
-- **Salary band:** 1,512,500 - 1,637,500 INR
-- **Skills to prioritise:** ETL, SQL, AI, Python, PySpark
+- **Salary band:** INR 1,512,500 - 1,637,500
+- **Skills to prioritise:** ETL, SQL, Python, PySpark, Power BI
 
 ## Hiring outlook
 
-**Competitive** — Only 4% of postings disclose advertised pay, indicating a tight market with limited salary transparency. *Evidence: [5997996462](https://www.adzuna.in/details/5997996462), [5996474932](https://www.adzuna.in/details/5996474932)*
+**Competitive** — 50 postings from 43 named employers, with 100% published recently, indicate an active market. *Evidence: [6002736586](https://www.adzuna.in/details/6002736586), [6002221089](https://www.adzuna.in/details/6002221089), [6002220974](https://www.adzuna.in/details/6002220974), [6002218969](https://www.adzuna.in/details/6002218969), [6002218516](https://www.adzuna.in/details/6002218516), +3 more*
 
 ## Questions asked and answers given
 
@@ -83,7 +85,7 @@ _The request was specific enough; no clarification was needed._
 - Postings were analysed in 2 batches.
 - The search plan was reviewed and approved before fetching.
 
-**Search executed:** Data Analyst in Bangalore, looking back 30 days.
+**Search executed:** Data Analyst, Junior Data Analyst in Bangalore, looking back 30 days.
 
 ## Appendix: evidence register
 

@@ -25,10 +25,16 @@ Two steps pause for a human:
   re-prompts instead of fetching with an unapproved plan.
 
 Everything after fetching is deterministic: salary annualisation, medians, pay-disclosure
-share, recency, employer counts, deduplication and skill counting all run in code. The model
-is used where judgement helps (clarity, planning, skill extraction, narrative), and the jobs
-API is a real tool bound with `bind_tools`. Each finding carries the posting IDs behind it,
-validated against a compact evidence register.
+share, recency, employer counts, deduplication, skill counting, insight confidence and the
+hiring outlook all run in code. The model is used where judgement helps (clarity, planning,
+skill extraction, narrative), and the jobs API is a real tool bound with `bind_tools`. Each
+finding carries the posting IDs behind it, validated against a compact evidence register.
+
+Confidence is computed from verified support: **low** below 3 postings or when a market-wide
+claim cites only one employer, **medium** for 3–9 postings across at least two employers, and
+**high** for 10 or more across at least two employers. The outlook is also rule-based: a thin
+market (fewer than 5 postings) or a stale one (under 30% recent) is *Favourable*; one employer
+holding at least half the postings is *Hard to fill*; otherwise it is *Competitive*.
 
 ## Setup
 
@@ -62,7 +68,7 @@ can be checked against the appendix.
 | Run | Request | Result |
 | --- | --- | --- |
 | Clear | `Data Analyst, Bangalore` | No clarification needed. Plan approved, 50 postings, 1 fetch attempt. |
-| Ambiguous | `Engineer, Texas` | 2 questions asked; "Software engineer" and "Austin" answered. Plan became *Software Engineer* in *Austin, TX*. |
+| Ambiguous | `Engineer, Texas` | 3 questions asked; "Software engineer" and "Austin" answered (seniority left blank). Plan became a Software Engineer search in Austin, Texas. |
 
 Both were executed live against Adzuna and Gemini on 2026-12-14. Provenance and commands are
 in [`samples/README.md`](samples/README.md).
@@ -88,7 +94,7 @@ Each run spends Adzuna quota; existing files are protected unless `--force` is p
 python -m pytest -q
 ```
 
-131 offline tests. No test needs a network call, an API key or an LLM: the model and the
+150 offline tests. No test needs a network call, an API key or an LLM: the model and the
 Adzuna client are faked at the boundaries.
 
 ## Configuration
@@ -128,7 +134,7 @@ talent_scout/
 
 scripts/generate_samples.py   # live run → JSON + Markdown
 samples/                      # two completed runs
-tests/                        # 131 offline tests
+tests/                        # 150 offline tests
 ```
 
 ## Limitations

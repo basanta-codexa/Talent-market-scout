@@ -1,9 +1,11 @@
 """Structured market-brief generation.
 
-The model writes the judgement calls (summary, insights, recommendations,
-outlook); we inject run notes deterministically so the "questions asked /
-answers given / assumptions" section is always accurate. If the model call
-fails, a factual fallback keeps the graph from crashing.
+The model writes the prose (summary, insight statements, recommendations).
+Everything that should be auditable is computed here instead: confidence comes
+from the verified evidence behind each insight, the hiring outlook comes from
+volume, recency and employer concentration, and run notes are injected
+directly. If the model call fails, a factual fallback keeps the graph from
+crashing.
 """
 
 from __future__ import annotations
@@ -27,27 +29,109 @@ from talent_scout.models import (
 _SYSTEM_PROMPT = (
     "You are a labour-market analyst writing concise, evidence-backed briefs for "
     "recruiters. Use ONLY the facts provided; never invent numbers. Every insight "
-    "must include a confidence tag and the number of postings supporting it. "
-    "For each insight, set evidence_ids to posting IDs from the EVIDENCE INDEX "
-    "that actually support the statement; use only IDs listed there and never "
-    "invent an ID. Do the same for outlook_evidence_ids. "
-    "Confidence thresholds: high = consistent evidence across many postings "
-    "(about 10+ postings or half the sample); medium = partial or mixed evidence "
-    "(about 3-9 postings); low = thin evidence (1-2 postings or a single employer). "
-    "Hiring outlook must be exactly one of Favourable, Competitive or Hard to fill, "
-    "with a one-line reason drawn from the facts."
+    "must state the number of postings supporting it. For each insight, set "
+    "evidence_ids to posting IDs from the EVIDENCE INDEX that actually support "
+    "the statement; use only IDs listed there and never invent an ID. Do not "
+    "assign a confidence band or a hiring outlook: those are computed from the "
+    "verified evidence, not written by you."
 )
+
+# Deterministic confidence bands. A claim needs both enough postings and more
+# than one employer before it can be called medium or high confidence.
+MIN_MEDIUM_POSTINGS = 3
+MIN_HIGH_POSTINGS = 10
+MIN_MEDIUM_EMPLOYERS = 2
+
+# Deterministic outlook thresholds.
+THIN_MARKET_POSTINGS = 5
+STALE_RECENT_SHARE = 0.30
+CONCENTRATED_EMPLOYER_SHARE = 0.50
+
+
+class InsightDraft(BaseModel):
+    """The model's claim and citations; confidence is computed, not asked for."""
+
+    statement: str
+    supporting_postings: int = Field(..., ge=0)
+    evidence_ids: list[str] = Field(default_factory=list)
 
 
 class BriefDraft(BaseModel):
-    """What the model produces; run notes are added by us, not the model."""
+    """What the model produces; confidence, outlook and run notes are ours."""
 
     summary: str
-    insights: list[Insight]
+    insights: list[InsightDraft]
     recommendations: Recommendation
-    hiring_outlook: HiringOutlook
-    outlook_reason: str
-    outlook_evidence_ids: list[str] = Field(default_factory=list)
+
+
+def calculate_confidence(
+    *,
+    supporting_postings: int,
+    distinct_employers: int,
+    employer_specific: bool = False,
+) -> Confidence:
+    """Map verified support to a confidence band.
+
+    Low means the evidence is thin (fewer than three postings) or comes from a
+    single employer. Medium means 3-9 postings across at least two employers;
+    high needs 10 or more postings across at least two employers.
+
+    The single-employer guard is skipped for a claim that is explicitly about
+    that employer, such as "Acme has seven postings": there, one employer is the
+    claim itself, not a lack of breadth.
+    """
+    if supporting_postings < MIN_MEDIUM_POSTINGS:
+        return Confidence.low
+    if distinct_employers < MIN_MEDIUM_EMPLOYERS and not employer_specific:
+        return Confidence.low
+    if supporting_postings >= MIN_HIGH_POSTINGS:
+        return Confidence.high
+    return Confidence.medium
+
+
+def calculate_outlook(analysis: MarketAnalysis) -> tuple[HiringOutlook, str]:
+    """Derive the hiring outlook and its reason from the computed demand facts.
+
+    A thin or stale market is favourable because there is little current
+    competition for the role. A market where one employer accounts for at
+    least half the postings is hard to fill because demand is concentrated.
+    Everything else is an active, broad market and therefore competitive.
+    """
+    demand = analysis.demand
+    total = demand.total_postings
+    if total == 0:
+        return (
+            HiringOutlook.favourable,
+            "No postings were found in the search window, so no competition was observed.",
+        )
+
+    recent_share = demand.recent_postings / total
+    top = demand.top_employers[0] if demand.top_employers else None
+    top_share = top.count / total if top is not None else 0.0
+
+    if total < THIN_MARKET_POSTINGS:
+        return (
+            HiringOutlook.favourable,
+            f"Only {total} posting(s) were found, so competition for this role "
+            "appears limited.",
+        )
+    if recent_share < STALE_RECENT_SHARE:
+        return (
+            HiringOutlook.favourable,
+            f"Only {recent_share:.0%} of postings were published recently, "
+            "suggesting limited current competition.",
+        )
+    if top is not None and top_share >= CONCENTRATED_EMPLOYER_SHARE:
+        return (
+            HiringOutlook.hard_to_fill,
+            f"{top.employer} accounts for {top.count} of {total} postings "
+            f"({top_share:.0%}), so demand is concentrated.",
+        )
+    return (
+        HiringOutlook.competitive,
+        f"{total} postings from {demand.distinct_employers} named employers, "
+        f"with {recent_share:.0%} published recently, indicate an active market.",
+    )
 
 
 def _fmt(value: float | None) -> str:
@@ -70,6 +154,7 @@ def build_facts(role: str, location: str, analysis: MarketAnalysis) -> str:
             f"Location: {location}",
             f"Total postings analysed: {analysis.postings_analyzed}",
             f"Recent postings: {demand.recent_postings}",
+            f"Distinct employers: {demand.distinct_employers}",
             f"Top employers: {employers}",
             f"Salary currency: {comp.currency or 'unknown'}",
             f"Salary period: {comp.period.value}",
@@ -171,12 +256,62 @@ def _pick_evidence(
     return chosen
 
 
+def _employer_names(
+    ids: list[str], evidence: list[PostingEvidence] | None
+) -> set[str]:
+    """Normalised employer names behind the cited IDs."""
+    if evidence is None:
+        return set()
+    by_id = {item.posting_id: item for item in evidence}
+    return {
+        (by_id[posting_id].employer or "").strip().casefold()
+        for posting_id in ids
+        if posting_id in by_id and (by_id[posting_id].employer or "").strip()
+    }
+
+
+def _employer_count(
+    ids: list[str],
+    evidence: list[PostingEvidence] | None,
+    analysis: MarketAnalysis,
+) -> int:
+    """Distinct named employers behind the cited IDs.
+
+    Without a register we cannot verify individual citations, so the sample-wide
+    employer count is the honest fallback.
+    """
+    if evidence is None:
+        return analysis.demand.distinct_employers
+    return len(_employer_names(ids, evidence))
+
+
+def _employer_specific(
+    statement: str,
+    ids: list[str],
+    evidence: list[PostingEvidence] | None,
+) -> bool:
+    """True when the claim is explicitly about the one employer it cites."""
+    names = _employer_names(ids, evidence)
+    if len(names) != 1:
+        return False
+    return _mentions(statement.lower(), next(iter(names)))
+
+
 def _pick_outlook_evidence(
-    analysis: MarketAnalysis, valid_ids: set[str], limit: int = 8
+    analysis: MarketAnalysis,
+    outlook: HiringOutlook,
+    evidence: list[PostingEvidence] | None,
+    limit: int = 8,
 ) -> list[str]:
-    candidates = (
-        analysis.demand.recent_posting_ids or analysis.demand.posting_ids
-    )
+    """Pick postings that support the computed outlook."""
+    demand = analysis.demand
+    candidates = demand.recent_posting_ids or demand.posting_ids
+    if outlook is HiringOutlook.hard_to_fill and demand.top_employers:
+        candidates = demand.top_employers[0].posting_ids or candidates
+    if evidence is None:
+        return candidates[:limit]
+
+    valid_ids = {item.posting_id for item in evidence}
     chosen: list[str] = []
     for posting_id in candidates:
         if posting_id in valid_ids and posting_id not in chosen:
@@ -242,29 +377,42 @@ def generate_brief(
 
     valid_ids = {item.posting_id for item in evidence or []}
     insights: list[Insight] = []
-    for insight in draft.insights:
-        support = min(insight.supporting_postings, analysis.postings_analyzed)
-        ids = _dedupe(insight.evidence_ids)
+    for item in draft.insights:
+        claimed = min(item.supporting_postings, analysis.postings_analyzed)
+        ids = _dedupe(item.evidence_ids)
         if evidence is not None:
             ids = [posting_id for posting_id in ids if posting_id in valid_ids]
-            if not ids:
-                ids = _pick_evidence(insight.statement, analysis, valid_ids, support)
-        # A cited insight cannot claim more support than we analysed, and the
-        # count must at least cover the postings it actually cites.
-        support = min(analysis.postings_analyzed, max(support, len(ids)))
+            # Top up citations with real, statement-relevant postings so the
+            # confidence band is based on verified evidence rather than a
+            # number the model supplied on its own.
+            if len(ids) < claimed:
+                for posting_id in _pick_evidence(
+                    item.statement, analysis, valid_ids, claimed
+                ):
+                    if posting_id not in ids:
+                        ids.append(posting_id)
+                    if len(ids) >= claimed:
+                        break
+        if evidence is not None:
+            support = len(ids)
+        else:
+            support = min(analysis.postings_analyzed, max(claimed, len(ids)))
+        confidence = calculate_confidence(
+            supporting_postings=support,
+            distinct_employers=_employer_count(ids, evidence, analysis),
+            employer_specific=_employer_specific(item.statement, ids, evidence),
+        )
         insights.append(
-            insight.model_copy(
-                update={"supporting_postings": support, "evidence_ids": ids}
+            Insight(
+                statement=item.statement,
+                confidence=confidence,
+                supporting_postings=support,
+                evidence_ids=ids,
             )
         )
 
-    outlook_ids = _dedupe(draft.outlook_evidence_ids)
-    if evidence is not None:
-        outlook_ids = [
-            posting_id for posting_id in outlook_ids if posting_id in valid_ids
-        ]
-        if not outlook_ids:
-            outlook_ids = _pick_outlook_evidence(analysis, valid_ids)
+    outlook, outlook_reason = calculate_outlook(analysis)
+    outlook_ids = _pick_outlook_evidence(analysis, outlook, evidence)
 
     run_notes = RunNotes(
         questions_asked=questions,
@@ -276,8 +424,8 @@ def generate_brief(
         summary=draft.summary,
         insights=insights,
         recommendations=draft.recommendations,
-        hiring_outlook=draft.hiring_outlook,
-        outlook_reason=draft.outlook_reason,
+        hiring_outlook=outlook,
+        outlook_reason=outlook_reason,
         outlook_evidence_ids=outlook_ids,
         run_notes=run_notes,
     )
@@ -309,15 +457,16 @@ def fallback_brief(
                     f"{analysis.postings_analyzed} postings were analysed for "
                     f"{role} in {location}."
                 ),
-                confidence=Confidence.low,
+                confidence=calculate_confidence(
+                    supporting_postings=analysis.postings_analyzed,
+                    distinct_employers=analysis.demand.distinct_employers,
+                ),
                 supporting_postings=analysis.postings_analyzed,
                 evidence_ids=list(analysis.demand.posting_ids[:50]),
             )
         )
 
-    outlook_ids = (
-        analysis.demand.recent_posting_ids or analysis.demand.posting_ids
-    )[:8]
+    outlook, outlook_reason = calculate_outlook(analysis)
     return MarketBrief(
         summary=(
             f"{analysis.postings_analyzed} postings were found for {role} in "
@@ -330,9 +479,9 @@ def fallback_brief(
             salary_band=salary_band,
             top_skills=[skill.skill for skill in analysis.skills[:6]],
         ),
-        hiring_outlook=HiringOutlook.competitive,
-        outlook_reason="Fallback outlook: automated reasoning was unavailable.",
-        outlook_evidence_ids=outlook_ids,
+        hiring_outlook=outlook,
+        outlook_reason=outlook_reason,
+        outlook_evidence_ids=_pick_outlook_evidence(analysis, outlook, None),
         run_notes=RunNotes(
             questions_asked=questions,
             answers_given=answers,
