@@ -14,5 +14,8 @@ pydantic-settings==2.16.4
 python-dotenv==1.2.4
 httpx==0.29.0
 
+# --- Optional web UI ---
+streamlit==1.68.0
+
 # --- Dev / testing ---
 pytest==9.2.0

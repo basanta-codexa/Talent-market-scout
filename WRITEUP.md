@@ -46,6 +46,10 @@ validated as a `SearchPlan` and replaces the proposal. A rejection without a rep
 an edit that fails validation, keeps the original plan, records the reason in `errors` and
 continues rather than crashing. The approval is also recorded in the run notes.
 
+The same two interrupts drive both the CLI and the Streamlit UI (`app.py`); the UI is a thin
+presentation layer that renders the questions and the plan as forms and resumes the same
+checkpoint thread.
+
 ## Failure modes
 
 - **Skills are undercounted.** Adzuna's search endpoint returns truncated descriptions, so
@@ -69,12 +73,11 @@ continues rather than crashing. The approval is also recorded in the run notes.
 
 ## What's next
 
-First, a small web UI and a deployed link so the two pauses are easier to demonstrate;
-`Send`-based parallel skill batches; a durable checkpointer plus a LangGraph `Store` for
-preferences such as currency. For evidence quality I would fetch fuller job descriptions,
-detect salary periods from ad text, add FX conversion and fuzzy cross-publisher
-deduplication, and attach posting IDs to each insight so every number is click-through
-traceable. Finally, a golden-set evaluation harness with schema and coverage assertions
-would make prompt changes safe.
+First, deploy the existing Streamlit UI with authentication and a durable checkpointer;
+then `Send`-based parallel skill batches and a LangGraph `Store` for preferences such as
+currency. For evidence quality I would fetch fuller job descriptions, detect salary periods
+from ad text, add FX conversion and fuzzy cross-publisher deduplication, and attach posting
+IDs to each insight so every number is click-through traceable. Finally, a golden-set
+evaluation harness with schema and coverage assertions would make prompt changes safe.
 
-The repository has 90 offline tests and two live sample runs in `samples/`.
+The repository has 99 offline tests and two live sample runs in `samples/`.
