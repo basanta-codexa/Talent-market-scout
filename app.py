@@ -103,6 +103,9 @@ def render_plan(payload: dict, run: dict) -> None:
     original = SearchPlan.model_validate(payload["search_plan"])
     thread = run["config"]["configurable"]["thread_id"]
 
+    for warning in payload.get("warnings") or []:
+        st.warning(warning)
+
     st.subheader("Search plan")
     st.caption("Nothing is fetched until you approve.")
     with st.form(f"plan-{thread}"):

@@ -47,8 +47,9 @@ TX*. If the request is clear, the conditional edge skips the pause entirely.
 A second `interrupt()` then presents the plan for approval before any quota is spent. The
 resume value is either `{"approved": true}` or `{"search_plan": {...}}`; the latter is
 validated as a `SearchPlan` and replaces the proposal. A rejection without a replacement, or
-an edit that fails validation, keeps the original plan, records the reason in `errors` and
-continues rather than crashing. The approval is also recorded in the run notes.
+an edit that fails validation, re-prompts with the reason in the payload and keeps the run
+paused. Fetching therefore cannot start until an explicit approval or a valid replacement
+arrives; the reason is also recorded in `errors`. The approval is recorded in the run notes.
 
 The same two interrupts drive both the CLI and the Streamlit UI (`app.py`); the UI is a thin
 presentation layer that renders the questions and the plan as forms and resumes the same
@@ -85,4 +86,4 @@ from ad text, add FX conversion, fuzzy cross-publisher deduplication, and releva
 so broad titles such as "Engineer" do not pull in unrelated adverts. Finally, a golden-set
 evaluation harness with schema and coverage assertions would make prompt changes safe.
 
-The repository has 128 offline tests and two live sample runs in `samples/`.
+The repository has 131 offline tests and two live sample runs in `samples/`.

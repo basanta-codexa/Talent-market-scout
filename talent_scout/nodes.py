@@ -134,32 +134,24 @@ def plan(state: AgentState) -> dict:
     }
 
 
-def approve_plan(state: AgentState) -> dict:
-    """Pause so the user can approve or replace the plan before fetching.
+def _approval_decision(decision) -> tuple[object | None, bool, bool | None]:
+    """Normalise a resume value into ``(replacement, has_replacement, approved)``.
 
-    Resume with ``{"approved": True}`` to accept, or
-    ``{"search_plan": {...}}`` to use an edited plan. A rejected or invalid
-    edit never crashes the run: the original plan is kept and the reason is
-    recorded in ``errors``.
+    ``has_replacement`` records whether the caller sent a plan at all, so an
+    empty or null replacement is treated as an invalid edit rather than an
+    accidental approval.
     """
-    plan_ = state["search_plan"]
-    decision = interrupt(
-        {
-            "type": "plan_approval",
-            "search_plan": plan_.model_dump(mode="json"),
-            "instructions": (
-                "Resume with {'approved': true} to accept the plan, or "
-                "{'search_plan': {...}} to replace it."
-            ),
-        }
-    )
-
-    errors = list(state.get("errors") or [])
-    candidate = None
+    replacement: object | None = None
+    has_replacement = False
     approved: bool | None = None
 
     if isinstance(decision, dict):
-        candidate = decision.get("search_plan") or decision.get("plan")
+        if "search_plan" in decision:
+            replacement = decision["search_plan"]
+            has_replacement = True
+        elif "plan" in decision:
+            replacement = decision["plan"]
+            has_replacement = True
         approved = decision.get("approved")
     elif isinstance(decision, str):
         approved = decision.strip().lower() in {
@@ -173,35 +165,61 @@ def approve_plan(state: AgentState) -> dict:
     elif decision is None:
         approved = True
 
-    if candidate:
-        try:
+    return replacement, has_replacement, approved
+
+
+def approve_plan(state: AgentState) -> dict:
+    """Pause until the plan is approved or replaced with a valid plan.
+
+    Resume with ``{"approved": True}`` to accept, or ``{"search_plan": {...}}``
+    to use an edited plan. A rejection or an invalid edit re-prompts instead of
+    falling through to ``fetch``; the run never spends API quota without an
+    explicit approved plan.
+    """
+    plan_ = state["search_plan"]
+    errors = list(state.get("errors") or [])
+    warnings: list[str] = []
+
+    while True:
+        decision = interrupt(
+            {
+                "type": "plan_approval",
+                "search_plan": plan_.model_dump(mode="json"),
+                "warnings": list(warnings),
+                "instructions": (
+                    "Resume with {'approved': true} to accept the plan, or "
+                    "{'search_plan': {...}} to replace it. Rejecting without a "
+                    "replacement pauses again; nothing is fetched."
+                ),
+            }
+        )
+
+        candidate, has_replacement, approved = _approval_decision(decision)
+
+        if has_replacement:
+            try:
+                plan_ = SearchPlan.model_validate(candidate)
+            except Exception as exc:
+                warnings.append(
+                    f"Edited plan was invalid; still waiting for approval: {exc}"
+                )
+                continue
             return {
-                "search_plan": SearchPlan.model_validate(candidate),
+                "search_plan": plan_,
                 "plan_approved": True,
-                "errors": errors,
-                "status": "plan edited",
-            }
-        except Exception as exc:
-            errors.append(f"Edited plan was invalid; kept the original: {exc}")
-            return {
-                "plan_approved": False,
-                "errors": errors,
-                "status": "plan kept after invalid edit",
+                "errors": [*errors, *warnings],
+                "status": "plan edited and approved",
             }
 
-    if approved is False:
-        errors.append("Plan was rejected without a replacement; using the original.")
+        if approved is False:
+            warnings.append("Plan was rejected; waiting for an approved replacement.")
+            continue
+
         return {
-            "plan_approved": False,
-            "errors": errors,
-            "status": "plan kept after rejection",
+            "plan_approved": True,
+            "errors": [*errors, *warnings],
+            "status": "plan approved",
         }
-
-    return {
-        "plan_approved": True,
-        "errors": errors,
-        "status": "plan approved",
-    }
 
 
 def _query_for(plan_: SearchPlan, attempt: int) -> tuple[str, int]:

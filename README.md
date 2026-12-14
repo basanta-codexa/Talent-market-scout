@@ -21,7 +21,8 @@ Two steps pause for a human:
   questions. The answers feed the search plan, so they change what is searched rather than
   just being logged.
 - **approve plan** — the proposed queries, location, window and target are shown before any
-  API quota is spent. They can be edited or approved as-is.
+  API quota is spent. They can be edited or approved as-is; a rejection or invalid edit
+  re-prompts instead of fetching with an unapproved plan.
 
 Everything after fetching is deterministic: salary annualisation, medians, pay-disclosure
 share, recency, employer counts, deduplication and skill counting all run in code. The model
@@ -87,7 +88,7 @@ Each run spends Adzuna quota; existing files are protected unless `--force` is p
 python -m pytest -q
 ```
 
-128 offline tests. No test needs a network call, an API key or an LLM: the model and the
+131 offline tests. No test needs a network call, an API key or an LLM: the model and the
 Adzuna client are faked at the boundaries.
 
 ## Configuration
@@ -127,7 +128,7 @@ talent_scout/
 
 scripts/generate_samples.py   # live run → JSON + Markdown
 samples/                      # two completed runs
-tests/                        # 128 offline tests
+tests/                        # 131 offline tests
 ```
 
 ## Limitations

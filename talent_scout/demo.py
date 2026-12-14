@@ -122,6 +122,8 @@ def main() -> None:
 
         elif kind == "plan_approval":
             plan = SearchPlan.model_validate(payload["search_plan"])
+            for warning in payload.get("warnings") or []:
+                print(f"  ! {warning}")
             _print_plan(plan)
             decision = _approval_decision(plan, args.approve_plan)
             state = graph.invoke(Command(resume=decision), config)
