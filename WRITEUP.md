@@ -1,103 +1,80 @@
-﻿# Talent Market Scout â€” Write-up
+# Talent Market Scout - Write-up
 
 ## Architecture
 
-The agent is an explicit LangGraph `StateGraph` with seven nodes:
+The agent is a LangGraph `StateGraph` with seven nodes:
 
+```text
+START -> intake -> clarify? -> plan -> approve_plan -> fetch -> analyze -> brief -> END
+                         \-> plan
 ```
-START â†’ intake â”€â”¬â”€ clarify â”€â”
-                â””â”€ plan â”€â”€â”€â”€â”´â†’ approve_plan â†’ fetch â”€â”¬â”€ fetch (broaden, max 2)
-                                                      â””â”€ analyze â†’ brief â†’ END
-```
 
-`AgentState` is a `TypedDict` of Pydantic models: `request`, `clarifications`,
-`search_plan`, `plan_approved`, `postings`, `sightings`, `fetch_attempts`, `fetch_stats`,
-`analysis`, `evidence`, `brief`, `run_notes`, `errors`, `status`. One object is threaded
-through every node, and each node returns only the keys it changes. Pydantic validates values
-before they enter the checkpoint, so a malformed posting or brief fails at the boundary
-instead of spreading.
+`AgentState` is a typed state object (a `TypedDict`) that carries Pydantic models such as
+`request`, `clarifications`, `search_plan`, `postings`, `fetch_stats`, `analysis`,
+`evidence`, and `brief`. Each node returns only the fields it changes.
 
-Routing is computed from the data, not stored flags. `route_after_intake` asks whether
-there are unanswered questions; `route_after_fetch` compares the posting count with the
-target and the retry count with the hard cap of two. This keeps decisions reviewable in
-`graph.py`/`nodes.py` and impossible to desynchronise from state.
+Routing is based on state, not stored booleans:
+- `route_after_intake` checks whether there are unanswered clarification questions.
+- `route_after_fetch` checks whether enough relevant postings were collected and whether the
+  fetch can be broadened.
 
-The split between model and code is deliberate. The LLM handles judgement: clarity,
-search planning, skill extraction and brief narrative. Deterministic code handles
-correctness: salary annualisation, quartiles, pay-disclosure share, recency, employer
-counts, deduplication, "count a skill once per posting", and the run notes. Every aggregate
-keeps the posting IDs behind it, and a compact evidence register (ID, title, employer,
-location, date, source, link) is built from the deduplicated postings. The brief may cite only
-IDs from that register; invented IDs are dropped and replaced with real postings.
+The model/code split is intentional. The LLM handles judgment: request clarity, search plan
+drafting, skill extraction, and brief wording. Deterministic code handles the parts that need
+to be stable: relevance filtering, salary annualization, quartiles, disclosure share,
+recency, employer counts, deduplication, skill counting, evidence IDs, confidence, and hiring
+outlook.
 
-Confidence is not a model output. Each insight's citations are validated, topped up with
-statement-relevant postings from the register, and scored in code: fewer than 3 postings, or
-a market-wide claim supported by a single employer, is **low**; 3â€“9 across at least two
-employers is **medium**; and 10 or more across at least two employers is **high**. A claim
-that is explicitly about one employer is scored on that employer's postings instead. The
-hiring outlook is derived the same way: fewer than 5 postings or under 30% recent is
-**Favourable**, one employer holding at least half the postings is **Hard to fill**, and an
-active market with several employers is **Competitive**. The model cannot set either label.
-The jobs API is also a real `@tool` bound with `bind_tools`; the model chooses the first
-attempt's tool calls (capped at two). Retries and fallbacks are deterministic so a bad plan
-cannot exhaust the limited Adzuna quota.
+The Adzuna search is exposed as a real tool (`bind_tools`), and the model chooses the first
+attempt's tool calls. Retries/fallbacks are constrained so a bad plan does not burn quota.
+
+## Evidence and confidence
+
+After fetch, postings are normalized and deduplicated. A compact evidence register is built
+from the kept postings (ID, title, employer, location, date, source, link, salary fields).
+Analysis and brief outputs carry posting IDs. Before rendering, brief evidence IDs are
+validated against the register; unknown IDs are dropped and replaced with real IDs.
+
+Confidence is calculated in code from verified support:
+- **Low**: fewer than 3 supporting postings, or a broad claim supported by only one employer.
+- **Medium**: 3-9 supporting postings across at least two employers.
+- **High**: 10+ supporting postings across at least two employers.
+
+Employer-specific claims are scored on that employer's postings.
+
+Hiring outlook is also calculated in code:
+- **Favourable** when the market is thin (<5 postings) or stale (<30% recent).
+- **Hard to fill** when one employer holds at least half of the postings.
+- **Competitive** otherwise.
+
+The model does not assign confidence or outlook labels.
 
 ## Human-in-the-loop
 
-`intake` asks the model whether the request is specific enough and, if not, for 1â€“3
-targeted questions. `clarify` calls `interrupt({...})`, which suspends the graph. A
-`MemorySaver` checkpointer pins the paused run to its `thread_id`; the demo resumes it with
-`Command(resume=answers)`, and the same node continues from where it stopped. Answers are
-written back in order; blanks become `(no answer provided)` instead of `None`, so vague
-answers cannot break later steps. `plan` consumes the answered questions: "Engineer,
-Texas" plus "Software engineer / Austin" becomes a *Software Engineer* search in *Austin,
-TX*. If the request is clear, the conditional edge skips the pause entirely.
+There are two interrupts:
 
-A second `interrupt()` then presents the plan for approval before any quota is spent. The
-resume value is either `{"approved": true}` or `{"search_plan": {...}}`; the latter is
-validated as a `SearchPlan` and replaces the proposal. A rejection without a replacement, or
-an edit that fails validation, re-prompts with the reason in the payload and keeps the run
-paused. Fetching therefore cannot start until an explicit approval or a valid replacement
-arrives; the reason is also recorded in `errors`. The approval is recorded in the run notes.
+1. **Clarification** (`clarify`): when intake finds missing detail, the graph pauses with
+   questions. The run resumes with `Command(resume=answers)` on the same thread. Answers are
+   written back into the request/plan inputs.
+2. **Plan approval** (`approve_plan`): before fetching, the graph pauses with the proposed
+   search plan. The user can approve, edit+approve, or reject. Rejection or invalid edits
+   re-prompt; no fetch happens until a valid approved plan is provided.
 
-The same two interrupts drive both the CLI and the Streamlit UI (`app.py`); the UI is a thin
-presentation layer that renders the questions and the plan as forms and resumes the same
-checkpoint thread.
+The CLI and the web UI both use the same graph and the same interrupt/resume mechanism.
 
 ## Failure modes
 
-- **Skills are undercounted.** Adzuna's search endpoint returns truncated descriptions, so
-  many postings expose no usable skill text. Counts show emphasis, not true prevalence. The
-  brief lowers confidence when evidence is thin.
-- **Compensation is directional.** Only 2 of 19 relevant postings in the clear sample
-  disclosed a usable advertised salary, so the median rests on a very small sample.
-  Annualisation assumes full-time conventions (2,080 hours, 260 days), ignores
-  bonuses/equity and does not convert currencies. Predicted salaries and unknown- or
-  mismatched-currency figures are excluded from the medians and reported separately rather
-  than mixed.
-- **Relevance filtering is deterministic, not perfect.** A title-based rule removes obvious
-  off-target postings (the Texas run dropped 37 of 62 unique rows), but ambiguous titles can
-  still slip through or be dropped. The fetch audit records the removed count and sample
-  titles.
-- **Country selection is heuristic.** `search_jobs` infers the Adzuna endpoint from
-  location text. Common cities, states and countries work; unknown or ambiguous places
-  fall back to `ADZUNA_COUNTRY` and can hit the wrong market.
-- **Deduplication is by Adzuna ID only.** The same role cross-posted by several agencies
-  keeps separate IDs, which can inflate volume and employer counts.
-- **Model variance and resilience limits.** Question and prose wording change between
-  runs; confidence and outlook are deterministic heuristics, so their thresholds are
-  judgement calls even though the labels themselves are reproducible. LLM failures fall
-  back to a second provider or a factual brief, but there is no exponential backoff/queue
-  for sustained 429s, and tool-calling has no fallback provider. `MemorySaver` is
-  in-process, so paused runs are lost on restart.
+- **Truncated descriptions**: Adzuna search results often contain snippets, so skill extraction can miss terms that appear only in the full ad.
+- **Sparse salary data**: many postings do not disclose pay. The brief reports disclosed salary coverage and excludes predicted/unknown-currency values from stats.
+- **Heuristic relevance filtering**: off-target title filtering improves noisy queries, but borderline roles can still be misclassified.
+- **Location/country heuristics**: common locations are mapped to Adzuna country endpoints; unusual locations may fall back to the default country.
+- **Duplicate postings across sources/agencies**: dedupe is by Adzuna posting ID, so cross-posted roles can remain.
+- **Model variability**: wording can change between runs. LLM failures fall back where supported, but there is no full retry queue/backoff system.
+- **In-memory state**: checkpointer/run history is process-local and lost on restart.
 
 ## What's next
 
-First, deploy the existing Streamlit UI with authentication and a durable checkpointer;
-then `Send`-based parallel skill batches and a LangGraph `Store` for preferences such as
-currency. For evidence quality I would fetch fuller job descriptions, detect salary periods
-from ad text, add FX conversion, fuzzy cross-publisher deduplication, and relevance filtering
-so broad titles such as "Engineer" do not pull in unrelated adverts. Finally, a golden-set
-evaluation harness with schema and coverage assertions would make prompt changes safe.
-
-The repository has 159 offline tests and two live sample runs in `samples/`.
+- Durable checkpoint/run storage and authenticated deployment.
+- Better description enrichment (full text where available) for skill extraction.
+- Stronger relevance classification and cross-source deduplication.
+- Salary normalization by currency/period with clearer source labels.
+- A small golden-set evaluation for schema, evidence IDs, and regression checks.
