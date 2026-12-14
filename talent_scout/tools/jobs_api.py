@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 from langchain_core.tools import tool
@@ -146,6 +147,26 @@ def _parse_predicted(value: Any) -> bool | None:
     return None
 
 
+def _clean_url(value: Any) -> str | None:
+    """Return the posting URL without tracking parameters.
+
+    Adzuna appends ``utm_*`` parameters that embed our app id. The posting ID
+    and path already identify the advert, so the tracking suffix is dropped
+    before the URL can end up in a published sample.
+    """
+    if not value:
+        return None
+    parts = urlsplit(str(value))
+    if not parts.query:
+        return str(value)
+    kept = [
+        (key, item)
+        for key, item in parse_qsl(parts.query, keep_blank_values=True)
+        if not key.lower().startswith("utm_")
+    ]
+    return urlunsplit(parts._replace(query=urlencode(kept)))
+
+
 def _normalize(raw: dict, country: str) -> dict:
     """Map one raw Adzuna result onto our ``Posting`` fields."""
     salary_min = raw.get("salary_min")
@@ -166,7 +187,7 @@ def _normalize(raw: dict, country: str) -> dict:
             _parse_predicted(raw.get("salary_is_predicted")) if has_salary else None
         ),
         "created": _parse_created(raw.get("created")),
-        "url": raw.get("redirect_url"),
+        "url": _clean_url(raw.get("redirect_url")),
         "source": "adzuna",
     }
 
@@ -199,9 +220,20 @@ def _search(
     owns_client = client is None
     client = client or httpx.Client(timeout=15.0)
     try:
-        response = client.get(url, params=params)
-        response.raise_for_status()
-        payload = response.json()
+        try:
+            response = client.get(url, params=params)
+            response.raise_for_status()
+            payload = response.json()
+        except httpx.HTTPStatusError as exc:
+            # Never let the request URL (which carries app_id/app_key) reach an
+            # error message that could be stored in a sample or a report.
+            raise RuntimeError(
+                f"Adzuna returned HTTP {exc.response.status_code} for {url}"
+            ) from None
+        except httpx.HTTPError as exc:
+            raise RuntimeError(
+                f"Adzuna request failed ({type(exc).__name__}) for {url}"
+            ) from None
     finally:
         if owns_client:
             client.close()

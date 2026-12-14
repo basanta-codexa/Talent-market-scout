@@ -71,8 +71,16 @@ def _payload(name: str, state: dict, generated_on: date) -> dict:
         "plan_approved": state.get("plan_approved", False),
         "analysis": analysis.model_dump(mode="json"),
         "brief": brief.model_dump(mode="json"),
+        "evidence": [
+            item.model_dump(mode="json") for item in state.get("evidence") or []
+        ],
         "run_notes": state["run_notes"].model_dump(mode="json"),
         "fetch_attempts": state.get("fetch_attempts"),
+        "fetch_stats": (
+            state["fetch_stats"].model_dump(mode="json")
+            if state.get("fetch_stats")
+            else None
+        ),
         "status": state.get("status"),
         "errors": state.get("errors") or [],
     }
@@ -142,6 +150,8 @@ def main() -> None:
         brief=state["brief"],
         clarifications=clarifications,
         errors=state.get("errors") or [],
+        evidence=state.get("evidence"),
+        fetch_stats=state.get("fetch_stats"),
         generated_on=generated_on,
     )
 
@@ -152,6 +162,15 @@ def main() -> None:
     markdown_path.write_text(markdown, encoding="utf-8")
 
     print(f"Postings analysed: {state['analysis'].postings_analyzed}")
+    fetch_stats = state.get("fetch_stats")
+    if fetch_stats:
+        print(
+            "Fetch audit: "
+            f"raw={fetch_stats.raw_results}, valid={fetch_stats.valid_postings}, "
+            f"rejected={fetch_stats.rejected_postings}, "
+            f"duplicates={fetch_stats.duplicates_removed}"
+        )
+    print(f"Evidence records: {len(state.get('evidence') or [])}")
     print(f"Saved: {json_path}")
     print(f"Saved: {markdown_path}")
 

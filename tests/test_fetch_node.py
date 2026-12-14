@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from talent_scout import nodes
-from talent_scout.models import Posting, SearchPlan
+from talent_scout.models import FetchStats, Posting, SearchPlan
 
 
 class FakeTool:
@@ -61,7 +61,7 @@ def _configured(monkeypatch):
     )
     # Default: model-driven search returns nothing, so tests exercise the
     # deterministic fallback path unless they opt in to the agent.
-    monkeypatch.setattr(nodes, "collect_postings", lambda plan: ([], []))
+    monkeypatch.setattr(nodes, "collect_postings", lambda plan: ([], [], FetchStats()))
 
 
 def test_fetch_stores_postings_and_increments(monkeypatch):
@@ -73,6 +73,39 @@ def test_fetch_stores_postings_and_increments(monkeypatch):
     assert out["fetch_attempts"] == 1
     assert out["sightings"] == {"1": 1, "2": 1}
     assert out["errors"] == []
+    assert out["fetch_stats"].raw_results == 2
+    assert out["fetch_stats"].valid_postings == 2
+    assert out["fetch_stats"].unique_postings == 2
+
+
+def test_fetch_preserves_rejected_and_deduplicated_counts(monkeypatch):
+    monkeypatch.setattr(
+        nodes,
+        "search_jobs",
+        FakeTool({"default": [_row(1), _row(2), {"title": "missing id"}]}),
+    )
+
+    out = nodes.fetch({"search_plan": _plan(target=10)})
+    stats = out["fetch_stats"]
+
+    assert stats.raw_results == 3
+    assert stats.valid_postings == 2
+    assert stats.rejected_postings == 1
+    assert stats.duplicates_removed == 0
+    assert stats.unique_postings == 2
+
+
+def test_fetch_counts_duplicates_across_attempts(monkeypatch):
+    monkeypatch.setattr(nodes, "search_jobs", FakeTool({"default": [_row(1), _row(2)]}))
+
+    first = nodes.fetch({"search_plan": _plan(target=10)})
+    second = nodes.fetch({**first, "search_plan": _plan(target=10)})
+
+    stats = second["fetch_stats"]
+    assert stats.raw_results == 4
+    assert stats.valid_postings == 4
+    assert stats.duplicates_removed == 2
+    assert stats.unique_postings == 2
 
 
 def test_fetch_dedupes_across_attempts(monkeypatch):
@@ -139,7 +172,15 @@ def test_fetch_falls_back_to_stub_when_unconfigured(monkeypatch):
 
 def test_fetch_uses_model_driven_search_on_first_attempt(monkeypatch):
     posting = Posting(id="model-1", title="Data Analyst")
-    monkeypatch.setattr(nodes, "collect_postings", lambda plan: ([posting], []))
+    monkeypatch.setattr(
+        nodes,
+        "collect_postings",
+        lambda plan: (
+            [posting],
+            [],
+            FetchStats(raw_results=1, valid_postings=1, unique_postings=1),
+        ),
+    )
     tool = FakeTool({"default": [_row(1)]})
     monkeypatch.setattr(nodes, "search_jobs", tool)
 
@@ -151,7 +192,7 @@ def test_fetch_uses_model_driven_search_on_first_attempt(monkeypatch):
 
 def test_fetch_surfaces_model_search_errors_and_falls_back(monkeypatch):
     monkeypatch.setattr(
-        nodes, "collect_postings", lambda plan: ([], ["tool exploded"])
+        nodes, "collect_postings", lambda plan: ([], ["tool exploded"], FetchStats())
     )
     monkeypatch.setattr(nodes, "search_jobs", FakeTool({"default": [_row(1)]}))
 

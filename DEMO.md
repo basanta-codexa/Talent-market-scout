@@ -13,7 +13,7 @@ ambiguous request live, and explain the key design decisions. Keep it under thre
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pytest -q          # optional quick confidence check: 110 passed
+python -m pytest -q          # optional quick confidence check: 128 passed
 ```
 
 Prefer to record the web UI? Run `streamlit run app.py`; it shows the same two pauses as
@@ -50,9 +50,8 @@ python -m talent_scout.demo "Engineer, Texas" --answers "Software engineer;Austi
 ```
 
 **Say while it asks questions:** "It judged 'Engineer, Texas' ambiguous and asked targeted
-questions — discipline, city, and usually seniority. I'm answering software, Austin and
-mid-level in order. Blank answers are recorded as '(no answer provided)'; extra answers are
-harmless."
+questions — here, discipline and city. I'm answering software and Austin; blank answers are
+recorded as '(no answer provided)' and extra answers are harmless."
 
 **When the proposed plan appears, pause on it:** "Before it spends a single Adzuna call, it
 stops again with the plan it intends to run. I can press Enter to approve it, or type `edit`
@@ -72,10 +71,11 @@ too few postings. Both pauses ride the same checkpoint thread."
 **Show:** `samples/ambiguous_engineer_texas.md`.
 
 **Say:** "The JSON is the machine-readable record; the Markdown is what a CSM reads. Every
-number traces to the postings: the snapshot shows 50 analysed and the pay coverage, each
-insight carries a confidence tag and its posting count, and the run notes list the
-questions, answers, assumptions and the fact that the plan was approved. Both samples were
-regenerated as full live runs through both pauses."
+number traces to real postings: the fetch audit shows raw, valid, rejected, duplicate and
+unique counts; each insight cites posting IDs that link to the advert; the outlook cites its
+evidence; and the appendix is the compact evidence register. The model may only cite IDs it
+was given — invented ones are dropped. Both samples were regenerated as full live runs
+through both pauses."
 
 ## 1:55–2:25 — The interesting code
 
@@ -101,10 +101,10 @@ deterministic so the free Adzuna quota can't be burned by a bad model plan."
 **Say:** "The main weakness is data quality: Adzuna returns truncated descriptions, so
 skill counts show emphasis rather than true prevalence, and salary coverage is often thin.
 Country selection is heuristic, and dedupe is by Adzuna ID, so cross-posted jobs can
-inflate volume. With more time I'd add a web UI, `Send`-parallel batches, durable
-checkpoints, full job descriptions and posting-level evidence links."
+inflate volume. With more time I'd add durable checkpoints, fuller descriptions, relevance
+filtering for broad titles and a golden-set evaluation."
 
-**Close:** "110 offline tests, no network needed; two live samples in `samples/`."
+**Close:** "128 offline tests, no network needed; two live samples in `samples/`."
 
 ---
 

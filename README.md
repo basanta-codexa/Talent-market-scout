@@ -26,7 +26,8 @@ Two steps pause for a human:
 Everything after fetching is deterministic: salary annualisation, medians, pay-disclosure
 share, recency, employer counts, deduplication and skill counting all run in code. The model
 is used where judgement helps (clarity, planning, skill extraction, narrative), and the jobs
-API is a real tool bound with `bind_tools`.
+API is a real tool bound with `bind_tools`. Each finding carries the posting IDs behind it,
+validated against a compact evidence register.
 
 ## Setup
 
@@ -53,14 +54,16 @@ streamlit run app.py
 ## Sample artefacts
 
 Two completed runs live in [`samples/`](samples/), each as a machine-readable JSON record
-and a recruiter-facing Markdown brief:
+and a recruiter-facing Markdown brief. The JSON includes a compact evidence register and a
+fetch audit (raw, valid, rejected, duplicate and unique counts), so every cited posting ID
+can be checked against the appendix.
 
 | Run | Request | Result |
 | --- | --- | --- |
 | Clear | `Data Analyst, Bangalore` | No clarification needed. Plan approved, 50 postings, 1 fetch attempt. |
-| Ambiguous | `Engineer, Texas` | 3 questions asked; "Software engineer" and "Austin" answered, seniority left blank. Plan became *Software Engineer* in *Austin, TX*. |
+| Ambiguous | `Engineer, Texas` | 2 questions asked; "Software engineer" and "Austin" answered. Plan became *Software Engineer* in *Austin, TX*. |
 
-Both were executed live against Adzuna and Gemini on 2026-12-13. Provenance and commands are
+Both were executed live against Adzuna and Gemini on 2026-12-14. Provenance and commands are
 in [`samples/README.md`](samples/README.md).
 
 Regenerate with:
@@ -84,7 +87,7 @@ Each run spends Adzuna quota; existing files are protected unless `--force` is p
 python -m pytest -q
 ```
 
-110 offline tests. No test needs a network call, an API key or an LLM: the model and the
+128 offline tests. No test needs a network call, an API key or an LLM: the model and the
 Adzuna client are faked at the boundaries.
 
 ## Configuration
@@ -124,7 +127,7 @@ talent_scout/
 
 scripts/generate_samples.py   # live run → JSON + Markdown
 samples/                      # two completed runs
-tests/                        # 110 offline tests
+tests/                        # 128 offline tests
 ```
 
 ## Limitations
@@ -133,7 +136,7 @@ tests/                        # 110 offline tests
   which skills are emphasised, not their true prevalence.
 - **Salary coverage is uneven.** Salaries are annualised with full-time conventions. Only
   advertised salaries in one known currency feed the medians; predicted salaries and
-  unknown-currency figures are excluded and reported separately. The clear sample had 4
+  unknown-currency figures are excluded and reported separately. The clear sample had 2
   usable salaries out of 50, so its pay figures are directional.
 - **Country selection is heuristic.** Common cities, states and countries are recognised;
   anything else falls back to `ADZUNA_COUNTRY`.

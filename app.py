@@ -158,6 +158,8 @@ def render_result(state: dict) -> None:
         brief=state["brief"],
         clarifications=state.get("clarifications") or [],
         errors=state.get("errors") or [],
+        evidence=state.get("evidence"),
+        fetch_stats=state.get("fetch_stats"),
         generated_on=date.today(),
     )
 

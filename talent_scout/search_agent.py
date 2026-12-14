@@ -13,7 +13,7 @@ from __future__ import annotations
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 from talent_scout.llm import get_llm
-from talent_scout.models import Posting, SearchPlan
+from talent_scout.models import FetchStats, Posting, SearchPlan
 from talent_scout.tools.jobs_api import search_jobs
 
 MAX_ROUNDS = 2
@@ -44,8 +44,8 @@ def collect_postings(
     tool=search_jobs,
     max_rounds: int = MAX_ROUNDS,
     max_calls: int = MAX_TOOL_CALLS,
-) -> tuple[list[Posting], list[str]]:
-    """Let the model call ``search_jobs`` and return the collected postings."""
+) -> tuple[list[Posting], list[str], FetchStats]:
+    """Let the model call ``search_jobs`` and return postings plus fetch counts."""
     model = (llm or get_llm()).bind_tools([tool])
     messages = [
         SystemMessage(content=_SYSTEM_PROMPT),
@@ -61,6 +61,7 @@ def collect_postings(
 
     seen: dict[str, Posting] = {}
     errors: list[str] = []
+    stats = FetchStats()
     total_calls = 0
 
     for _ in range(max_rounds):
@@ -83,11 +84,17 @@ def collect_postings(
                 rows = []
 
             for row in rows:
+                stats.raw_results += 1
                 try:
                     posting = Posting(**row)
                 except Exception:
+                    stats.rejected_postings += 1
                     continue
-                seen.setdefault(posting.id, posting)
+                stats.valid_postings += 1
+                if posting.id in seen:
+                    stats.duplicates_removed += 1
+                else:
+                    seen[posting.id] = posting
 
             messages.append(
                 ToolMessage(
@@ -102,4 +109,5 @@ def collect_postings(
         if total_calls >= max_calls or len(seen) >= plan.target_postings:
             break
 
-    return list(seen.values()), errors
+    stats.unique_postings = len(seen)
+    return list(seen.values()), errors, stats

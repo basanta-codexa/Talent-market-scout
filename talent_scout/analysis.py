@@ -23,6 +23,8 @@ from talent_scout.models import (
     EmployerCount,
     MarketAnalysis,
     Posting,
+    PostingEvidence,
+    SalaryObservation,
     SalaryPeriod,
     SkillCount,
 )
@@ -91,6 +93,27 @@ def _quartiles(values: list[float]) -> tuple[float | None, float | None, float |
     return statistics.median(values), p25, p75
 
 
+def build_evidence(postings: list[Posting]) -> list[PostingEvidence]:
+    """Build the compact evidence register for the deduplicated postings."""
+    return [
+        PostingEvidence(
+            posting_id=posting.id,
+            title=posting.title,
+            employer=posting.company,
+            location=posting.location,
+            published_date=posting.created,
+            source=posting.source,
+            url=posting.url,
+            salary_min=posting.salary_min,
+            salary_max=posting.salary_max,
+            salary_currency=posting.salary_currency,
+            salary_period=posting.salary_period,
+            salary_is_predicted=posting.salary_is_predicted,
+        )
+        for posting in postings
+    ]
+
+
 def _resolve_currency(
     postings: list[Posting], target_currency: str | None
 ) -> str | None:
@@ -131,15 +154,22 @@ def analyze_compensation(
         if _has_salary(posting) and _is_predicted(posting)
     ]
 
-    annual: list[float] = []
+    observations: list[SalaryObservation] = []
     if currency is not None:
-        annual = [
-            salary
-            for posting in advertised
-            if (salary := annual_salary(posting, target_currency=currency))
-            is not None
-        ]
+        for posting in advertised:
+            salary = annual_salary(posting, target_currency=currency)
+            if salary is None:
+                continue
+            observations.append(
+                SalaryObservation(
+                    posting_id=posting.id,
+                    annual_salary=salary,
+                    currency=currency,
+                    period=posting.salary_period,
+                )
+            )
 
+    annual = [observation.annual_salary for observation in observations]
     median, p25, p75 = _quartiles(annual)
     total = len(postings)
 
@@ -153,18 +183,28 @@ def analyze_compensation(
         sample_size=len(annual),
         predicted_share=len(predicted) / total,
         predicted_sample_size=len(predicted),
+        posting_ids=[observation.posting_id for observation in observations],
+        salary_observations=observations,
     )
 
 
 def analyze_demand(
     postings: list[Posting], *, recent_days: int = 30, today: date | None = None
 ) -> DemandAnalysis:
-    """Posting volume, recency and the employers hiring most."""
+    """Posting volume, recency, top employers, and the IDs behind each."""
     reference = today or date.today()
     cutoff = reference - timedelta(days=recent_days)
-    recent = sum(
-        1 for posting in postings if posting.created and posting.created >= cutoff
-    )
+    recent_ids = [
+        posting.id
+        for posting in postings
+        if posting.created and posting.created >= cutoff
+    ]
+
+    employer_ids: dict[str, list[str]] = {}
+    for posting in postings:
+        name = (posting.company or "").strip()
+        if name:
+            employer_ids.setdefault(name, []).append(posting.id)
 
     employer_counts = Counter(
         posting.company.strip()
@@ -172,14 +212,20 @@ def analyze_demand(
         if posting.company and posting.company.strip()
     )
     top_employers = [
-        EmployerCount(employer=employer, count=count)
+        EmployerCount(
+            employer=employer,
+            count=count,
+            posting_ids=employer_ids[employer],
+        )
         for employer, count in employer_counts.most_common(5)
     ]
 
     return DemandAnalysis(
         total_postings=len(postings),
-        recent_postings=recent,
+        recent_postings=len(recent_ids),
         top_employers=top_employers,
+        posting_ids=[posting.id for posting in postings],
+        recent_posting_ids=recent_ids,
     )
 
 

@@ -1,6 +1,6 @@
 {
   "sample": "ambiguous_engineer_texas",
-  "generated_on": "2026-12-13",
+  "generated_on": "2026-12-14",
   "request": {
     "role": "Engineer",
     "location": "Texas",
@@ -15,12 +15,8 @@
       "answer": "Software engineer"
     },
     {
-      "question": "Which city or region in Texas would you like to search in?",
+      "question": "Which city or region in Texas are you targeting, or is statewide okay?",
       "answer": "Austin"
-    },
-    {
-      "question": "What level of seniority is required (e.g., Junior, Senior, Lead)?",
-      "answer": "(no answer provided)"
     }
   ],
   "search_plan": {
@@ -29,7 +25,7 @@
       "Software Developer",
       "Engineer"
     ],
-    "location": "Austin, TX",
+    "location": "Austin, Texas",
     "days_back": 30,
     "target_postings": 50,
     "currency": "USD"
@@ -42,210 +38,1233 @@
       "top_employers": [
         {
           "employer": "Oracle",
-          "count": 11
+          "count": 7,
+          "posting_ids": [
+            "6002718685",
+            "6002718616",
+            "6002718582",
+            "6002718465",
+            "6002718464",
+            "6002718407",
+            "6001449944"
+          ]
         },
         {
           "employer": "Amazon",
-          "count": 5
-        },
-        {
-          "employer": "Google",
-          "count": 3
+          "count": 6,
+          "posting_ids": [
+            "6002496828",
+            "6002467849",
+            "6002350218",
+            "6002288583",
+            "6002285769",
+            "6002238844"
+          ]
         },
         {
           "employer": "Deloitte",
-          "count": 3
+          "count": 3,
+          "posting_ids": [
+            "6002709254",
+            "6002709028",
+            "6002708624"
+          ]
         },
         {
-          "employer": "IBM",
-          "count": 2
+          "employer": "Accenture",
+          "count": 3,
+          "posting_ids": [
+            "6002705688",
+            "6002705421",
+            "6002442977"
+          ]
+        },
+        {
+          "employer": "NVIDIA",
+          "count": 3,
+          "posting_ids": [
+            "6002443676",
+            "6002442420",
+            "6002442083"
+          ]
         }
+      ],
+      "posting_ids": [
+        "6003005635",
+        "6002985313",
+        "6002956991",
+        "6002820494",
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718465",
+        "6002718464",
+        "6002718407",
+        "6002711555",
+        "6002709254",
+        "6002709028",
+        "6002708624",
+        "6002708042",
+        "6002708023",
+        "6002707984",
+        "6002705688",
+        "6002705421",
+        "6002654385",
+        "6002637874",
+        "6002609347",
+        "6002542882",
+        "6002532627",
+        "6002496828",
+        "6002496191",
+        "6002489461",
+        "6002467849",
+        "6002449479",
+        "6002443676",
+        "6002443309",
+        "6002442977",
+        "6002442906",
+        "6002442420",
+        "6002442338",
+        "6002442323",
+        "6002442083",
+        "6002441544",
+        "6002427581",
+        "6002350218",
+        "6002289403",
+        "6002289368",
+        "6002288583",
+        "6002285769",
+        "6002285511",
+        "6002256577",
+        "6002238844",
+        "6002207524",
+        "6002128789",
+        "6001449944"
+      ],
+      "recent_posting_ids": [
+        "6003005635",
+        "6002985313",
+        "6002956991",
+        "6002820494",
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718465",
+        "6002718464",
+        "6002718407",
+        "6002711555",
+        "6002709254",
+        "6002709028",
+        "6002708624",
+        "6002708042",
+        "6002708023",
+        "6002707984",
+        "6002705688",
+        "6002705421",
+        "6002654385",
+        "6002637874",
+        "6002609347",
+        "6002542882",
+        "6002532627",
+        "6002496828",
+        "6002496191",
+        "6002489461",
+        "6002467849",
+        "6002449479",
+        "6002443676",
+        "6002443309",
+        "6002442977",
+        "6002442906",
+        "6002442420",
+        "6002442338",
+        "6002442323",
+        "6002442083",
+        "6002441544",
+        "6002427581",
+        "6002350218",
+        "6002289403",
+        "6002289368",
+        "6002288583",
+        "6002285769",
+        "6002285511",
+        "6002256577",
+        "6002238844",
+        "6002207524",
+        "6002128789",
+        "6001449944"
       ]
     },
     "compensation": {
       "currency": "USD",
       "period": "year",
-      "median": 167752.8,
-      "p25": 135472.9925,
-      "p75": 197088.73249999998,
-      "disclosed_share": 1.0,
-      "sample_size": 50
+      "median": 152000.0,
+      "p25": 111300.0,
+      "p75": 169025.0,
+      "disclosed_share": 0.3,
+      "sample_size": 15,
+      "predicted_share": 0.7,
+      "predicted_sample_size": 35,
+      "posting_ids": [
+        "6002985313",
+        "6002637874",
+        "6002609347",
+        "6002496828",
+        "6002496191",
+        "6002489461",
+        "6002467849",
+        "6002350218",
+        "6002289403",
+        "6002288583",
+        "6002285769",
+        "6002285511",
+        "6002256577",
+        "6002238844",
+        "6002207524"
+      ],
+      "salary_observations": [
+        {
+          "posting_id": "6002985313",
+          "annual_salary": 156000.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002637874",
+          "annual_salary": 20800.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002609347",
+          "annual_salary": 150575.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002496828",
+          "annual_salary": 174950.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002496191",
+          "annual_salary": 91000.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002489461",
+          "annual_salary": 103400.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002467849",
+          "annual_salary": 195650.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002350218",
+          "annual_salary": 169050.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002289403",
+          "annual_salary": 181500.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002288583",
+          "annual_salary": 152000.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002285769",
+          "annual_salary": 107550.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002285511",
+          "annual_salary": 169000.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002256577",
+          "annual_salary": 115050.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002238844",
+          "annual_salary": 160700.0,
+          "currency": "USD",
+          "period": "year"
+        },
+        {
+          "posting_id": "6002207524",
+          "annual_salary": 152000.0,
+          "currency": "USD",
+          "period": "year"
+        }
+      ]
     },
     "skills": [
       {
-        "skill": "React",
-        "count": 2
+        "skill": "Oracle Cloud Infrastructure",
+        "count": 3,
+        "posting_ids": [
+          "6002718685",
+          "6002443309",
+          "6001449944"
+        ]
       },
       {
         "skill": "Java",
-        "count": 2
+        "count": 2,
+        "posting_ids": [
+          "6002708042",
+          "6002705421"
+        ]
+      },
+      {
+        "skill": "Schneider Electric Ecostruxure Building operation system",
+        "count": 1,
+        "posting_ids": [
+          "6003005635"
+        ]
+      },
+      {
+        "skill": "Tridium Niagara",
+        "count": 1,
+        "posting_ids": [
+          "6003005635"
+        ]
+      },
+      {
+        "skill": "Siemens Building automation system",
+        "count": 1,
+        "posting_ids": [
+          "6003005635"
+        ]
+      },
+      {
+        "skill": "Johnson Controls",
+        "count": 1,
+        "posting_ids": [
+          "6003005635"
+        ]
+      },
+      {
+        "skill": "Appian",
+        "count": 1,
+        "posting_ids": [
+          "6002709254"
+        ]
       },
       {
         "skill": "AWS",
-        "count": 2
+        "count": 1,
+        "posting_ids": [
+          "6002708624"
+        ]
+      },
+      {
+        "skill": "Angular",
+        "count": 1,
+        "posting_ids": [
+          "6002705421"
+        ]
+      },
+      {
+        "skill": "CRM",
+        "count": 1,
+        "posting_ids": [
+          "6002467849"
+        ]
+      },
+      {
+        "skill": "ERP",
+        "count": 1,
+        "posting_ids": [
+          "6002467849"
+        ]
+      },
+      {
+        "skill": "Cloud",
+        "count": 1,
+        "posting_ids": [
+          "6002289403"
+        ]
+      },
+      {
+        "skill": "ETL",
+        "count": 1,
+        "posting_ids": [
+          "6002289403"
+        ]
+      },
+      {
+        "skill": "SQL",
+        "count": 1,
+        "posting_ids": [
+          "6002289368"
+        ]
+      },
+      {
+        "skill": "Trino",
+        "count": 1,
+        "posting_ids": [
+          "6002289368"
+        ]
+      },
+      {
+        "skill": "API",
+        "count": 1,
+        "posting_ids": [
+          "6002289368"
+        ]
+      },
+      {
+        "skill": "Apache Iceberg",
+        "count": 1,
+        "posting_ids": [
+          "6002289368"
+        ]
       },
       {
         "skill": "Kubernetes",
-        "count": 1
+        "count": 1,
+        "posting_ids": [
+          "6002289368"
+        ]
       },
       {
-        "skill": "Red Hat",
-        "count": 1
+        "skill": "Robotics",
+        "count": 1,
+        "posting_ids": [
+          "6002285769"
+        ]
       },
       {
-        "skill": "Kafka",
-        "count": 1
-      },
-      {
-        "skill": "Node.js",
-        "count": 1
-      },
-      {
-        "skill": "PostgreSQL",
-        "count": 1
-      },
-      {
-        "skill": ".NET",
-        "count": 1
-      },
-      {
-        "skill": "Splunk",
-        "count": 1
-      },
-      {
-        "skill": "JavaScript",
-        "count": 1
-      },
-      {
-        "skill": "Python",
-        "count": 1
-      },
-      {
-        "skill": "SonarQube",
-        "count": 1
-      },
-      {
-        "skill": "Agile",
-        "count": 1
-      },
-      {
-        "skill": "Scrum",
-        "count": 1
-      },
-      {
-        "skill": "PMP",
-        "count": 1
-      },
-      {
-        "skill": "BICSI",
-        "count": 1
-      },
-      {
-        "skill": "CCNP",
-        "count": 1
-      },
-      {
-        "skill": "RCDD",
-        "count": 1
-      },
-      {
-        "skill": "CCIE",
-        "count": 1
-      },
-      {
-        "skill": "Terraform",
-        "count": 1
-      },
-      {
-        "skill": "Amazon Web Services",
-        "count": 1
-      },
-      {
-        "skill": "C",
-        "count": 1
-      },
-      {
-        "skill": "API Testing",
-        "count": 1
-      },
-      {
-        "skill": "C++",
-        "count": 1
+        "skill": "Artificial Intelligence",
+        "count": 1,
+        "posting_ids": [
+          "6001449944"
+        ]
       }
     ],
     "postings_analyzed": 50,
     "batch_count": 2
   },
   "brief": {
-    "summary": "Analysis of 50 Software Engineer postings in Austin, TX, reveals 100% pay transparency with a median annual salary of 167,753 USD and a middle 50% range of 135,473 to 197,089 USD.",
+    "summary": "Analysis of 50 Software Engineer postings in Austin, Texas reveals Oracle and Amazon as the top hiring employers with a median annual salary of 152,000 USD.",
     "insights": [
       {
-        "statement": "Oracle is the top hiring employer with 11 postings.",
+        "statement": "Oracle is the most active hiring employer with 7 postings.",
         "confidence": "high",
-        "supporting_postings": 11
+        "supporting_postings": 7,
+        "evidence_ids": [
+          "6002718685",
+          "6002718616",
+          "6002718582",
+          "6002718465",
+          "6002718464",
+          "6002718407",
+          "6001449944"
+        ]
       },
       {
-        "statement": "Amazon is a major employer with 5 postings.",
+        "statement": "Amazon follows as a major employer with 6 postings.",
         "confidence": "medium",
-        "supporting_postings": 5
-      },
-      {
-        "statement": "React, Java, and AWS are among the top mentioned skills, each appearing in 2 postings.",
-        "confidence": "low",
-        "supporting_postings": 2
+        "supporting_postings": 6,
+        "evidence_ids": [
+          "6002496828",
+          "6002467849",
+          "6002350218",
+          "6002288583",
+          "6002285769",
+          "6002238844"
+        ]
       }
     ],
     "recommendations": {
       "suggested_title": "Software Engineer",
-      "salary_band": "135,473 - 197,089 USD per year",
+      "salary_band": "111,300 - 169,025 USD",
       "top_skills": [
-        "React",
-        "Java",
-        "AWS"
+        "Oracle Cloud Infrastructure",
+        "Java"
       ]
     },
-    "hiring_outlook": "Favourable",
-    "outlook_reason": "All analysed postings disclose pay and come with a fully transparent median salary of 167,753 USD across 50 active samples.",
+    "hiring_outlook": "Competitive",
+    "outlook_reason": "High activity concentrated among major tech employers like Oracle and Amazon.",
+    "outlook_evidence_ids": [
+      "6002718685",
+      "6002718616",
+      "6002718582",
+      "6002718465",
+      "6002718464",
+      "6002718407",
+      "6001449944",
+      "6002496828",
+      "6002467849",
+      "6002350218",
+      "6002288583",
+      "6002285769",
+      "6002238844"
+    ],
     "run_notes": {
       "questions_asked": [
         "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
-        "Which city or region in Texas would you like to search in?",
-        "What level of seniority is required (e.g., Junior, Senior, Lead)?"
+        "Which city or region in Texas are you targeting, or is statewide okay?"
       ],
       "answers_given": [
         "Software engineer",
-        "Austin",
-        "(no answer provided)"
+        "Austin"
       ],
       "postings_analyzed": 50,
       "assumptions": [
         "Skills are counted once per posting; spelling variants are merged.",
         "Salaries are annualised and reported in USD.",
+        "35 posting(s) quoted predicted rather than advertised pay; they are excluded from the salary statistics.",
         "Postings were analysed in 2 batches.",
         "The search plan was reviewed and approved before fetching."
       ]
     }
   },
+  "evidence": [
+    {
+      "posting_id": "6003005635",
+      "title": "Building Automation Engineer II, Software",
+      "employer": "Schneider Electric",
+      "location": "Travis Heights, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6003005635",
+      "salary_min": 110237.2,
+      "salary_max": 110237.2,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002985313",
+      "title": "Java Developer",
+      "employer": "Confidential",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002985313",
+      "salary_min": 135200.0,
+      "salary_max": 176800.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002956991",
+      "title": "Data Software Engineer (part-time work from home) - AI Trainer",
+      "employer": "DataAnnotation",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002956991",
+      "salary_min": 84849.53,
+      "salary_max": 84849.53,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002820494",
+      "title": "AI Platform Engineer",
+      "employer": "Cirrus Logic",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002820494",
+      "salary_min": 115592.84,
+      "salary_max": 115592.84,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002718685",
+      "title": "Principal Application Software Engineer (IC4) - Clinical AI Product, Oracle Health",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002718685",
+      "salary_min": 237171.16,
+      "salary_max": 237171.16,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002718616",
+      "title": "Intern Conversion - Application Software Engineer",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002718616",
+      "salary_min": 95813.2,
+      "salary_max": 95813.2,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002718582",
+      "title": "Intern Conversion - Platform Software Engineer",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002718582",
+      "salary_min": 91489.35,
+      "salary_max": 91489.35,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002718465",
+      "title": "Principal Core Infrastructure Engineer",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002718465",
+      "salary_min": 224258.94,
+      "salary_max": 224258.94,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002718464",
+      "title": "Support Engineer 2",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002718464",
+      "salary_min": 87225.6,
+      "salary_max": 87225.6,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002718407",
+      "title": "Principal Platform Software Engineer",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002718407",
+      "salary_min": 174305.61,
+      "salary_max": 174305.61,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002711555",
+      "title": "Biology/Public Health Surveillance SI Specialist",
+      "employer": "GAP Solutions Inc",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002711555",
+      "salary_min": 88132.67,
+      "salary_max": 88132.67,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002709254",
+      "title": "Appian Architect - Software Engineer",
+      "employer": "Deloitte",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002709254",
+      "salary_min": 165293.38,
+      "salary_max": 165293.38,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002709028",
+      "title": "Mobile Developer - Manager - Project, Lead Software Engineer II",
+      "employer": "Deloitte",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002709028",
+      "salary_min": 164500.33,
+      "salary_max": 164500.33,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002708624",
+      "title": "Senior AWS Forward Deployed Engineer - GPS",
+      "employer": "Deloitte",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002708624",
+      "salary_min": 216957.86,
+      "salary_max": 216957.86,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002708042",
+      "title": "Sr. Java Developer",
+      "employer": "Charles Schwab",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002708042",
+      "salary_min": 188075.89,
+      "salary_max": 188075.89,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002708023",
+      "title": "Sr. SDET",
+      "employer": "Charles Schwab",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002708023",
+      "salary_min": 134858.73,
+      "salary_max": 134858.73,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002707984",
+      "title": "Sr. Software Engineer, MarTech (Remote)",
+      "employer": "CrowdStrike",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002707984",
+      "salary_min": 216680.78,
+      "salary_max": 216680.78,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002705688",
+      "title": "Technical Instructor Specialist",
+      "employer": "Accenture",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002705688",
+      "salary_min": 100407.54,
+      "salary_max": 100407.54,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002705421",
+      "title": "Angular UI/Java Software Engineer 6501062",
+      "employer": "Accenture",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002705421",
+      "salary_min": 280786.28,
+      "salary_max": 280786.28,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002654385",
+      "title": "Senior Lab Equipment Tech - Temp to Hire",
+      "employer": "Natera",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002654385",
+      "salary_min": 97392.41,
+      "salary_max": 97392.41,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002637874",
+      "title": "Senior Backend Engineer",
+      "employer": "Vay",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002637874",
+      "salary_min": 20800.0,
+      "salary_max": 20800.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002609347",
+      "title": "Senior Data Engineer",
+      "employer": "GM",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002609347",
+      "salary_min": 122800.0,
+      "salary_max": 178350.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002542882",
+      "title": "Associate Software Engineer",
+      "employer": "Fortive",
+      "location": "Balcones, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002542882",
+      "salary_min": 121083.08,
+      "salary_max": 121083.08,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002532627",
+      "title": "Hardware Systems Integration Engineer",
+      "employer": "Base Power Company",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002532627",
+      "salary_min": 173751.61,
+      "salary_max": 173751.61,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002496828",
+      "title": "Sr.Technical Program Manager, Customer Terminals",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002496828?se=ckTxp2r38RGtX7yeciEipw&v=F8EC22F9C735DD925572F2085FA206CAB795D15B",
+      "salary_min": 148700.0,
+      "salary_max": 201200.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002496191",
+      "title": "BCI Field Engineer",
+      "employer": "Neuralink",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002496191",
+      "salary_min": 68000.0,
+      "salary_max": 114000.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002489461",
+      "title": "Tax Credits & Incentives Advisory Senior Associate - R&D",
+      "employer": "Cherry Bekaert",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002489461",
+      "salary_min": 83700.0,
+      "salary_max": 123100.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002467849",
+      "title": "System Development Manager, Sales & FS",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002467849?se=ckTxp2r38RGtX7yeciEipw&v=E6B7E4FEA2DEEAB727558CD27CF9A466B4DA5327",
+      "salary_min": 166300.0,
+      "salary_max": 225000.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002449479",
+      "title": "Senior Systems Security Engineer - Anti-Tamper / Program Protection",
+      "employer": "Raytheon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002449479?se=ckTxp2r38RGtX7yeciEipw&v=DB39A7E67D5BBEFB2B372324098E456219984BC5",
+      "salary_min": 141244.5,
+      "salary_max": 141244.5,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002443676",
+      "title": "Solutions Architect, AI Software",
+      "employer": "NVIDIA",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002443676",
+      "salary_min": 267110.22,
+      "salary_max": 267110.22,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002443309",
+      "title": "Senior Platform Software Engineer",
+      "employer": "Oracle Corporation",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002443309",
+      "salary_min": 133983.81,
+      "salary_max": 133983.81,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002442977",
+      "title": "Google Gemini Assets and Accelerators Lead",
+      "employer": "Accenture",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002442977",
+      "salary_min": 220809.5,
+      "salary_max": 220809.5,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002442906",
+      "title": "Director - Agentic AI Development",
+      "employer": "Juniper Networks",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002442906",
+      "salary_min": 153273.56,
+      "salary_max": 153273.56,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002442420",
+      "title": "Senior Software Engineer, AI Compute Scheduling",
+      "employer": "NVIDIA",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002442420",
+      "salary_min": 209600.44,
+      "salary_max": 209600.44,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002442338",
+      "title": "Edge & Enterprise System Solution Software Architect",
+      "employer": "AMD",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002442338",
+      "salary_min": 224601.83,
+      "salary_max": 224601.83,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002442323",
+      "title": "Production Solutions – Technical Pre-Sales Engineer",
+      "employer": "Advantest",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002442323",
+      "salary_min": 104997.74,
+      "salary_max": 104997.74,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002442083",
+      "title": "Senior Compiler Engineer – GPU Compute",
+      "employer": "NVIDIA",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002442083",
+      "salary_min": 247359.06,
+      "salary_max": 247359.06,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002441544",
+      "title": "Product Development Engineer",
+      "employer": "AMD",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002441544",
+      "salary_min": 102300.45,
+      "salary_max": 102300.45,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002427581",
+      "title": "Systems Security Engineer II - Anti-Tamper / Program Protection",
+      "employer": "Raytheon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002427581?se=ckTxp2r38RGtX7yeciEipw&v=E01DE5A9F945A352EC206FC631B30804684AD68D",
+      "salary_min": 131926.1,
+      "salary_max": 131926.1,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002350218",
+      "title": "Software Development Engineer II, Amazon Flex, Last Mile - UTX",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002350218?se=ckTxp2r38RGtX7yeciEipw&v=9EF3DAAC131D16F06323A113A522221554D7D930",
+      "salary_min": 143700.0,
+      "salary_max": 194400.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002289403",
+      "title": "Manager, Software Engineering",
+      "employer": "Jeppesen ForeFlight Careers",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002289403",
+      "salary_min": 163000.0,
+      "salary_max": 200000.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002289368",
+      "title": "Senior Software Engineer-Full Stack",
+      "employer": "Cloudera",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002289368",
+      "salary_min": 196724.02,
+      "salary_max": 196724.02,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6002288583",
+      "title": "Mechanical Product Manager-Tech, Data Center Engineering",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002288583?se=ckTxp2r38RGtX7yeciEipw&v=06DD71E1F44279CB04DA22A08C65EB6D70582872",
+      "salary_min": 129200.0,
+      "salary_max": 174800.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002285769",
+      "title": "Robotics Sys Eng, RDE, Robotics Delivery and Packaging Innovation (RDPI) - Tech Deployment",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002285769?se=ckTxp2r38RGtX7yeciEipw&v=5261BF30BBA78D922A123BE140CB924B87D4EF9E",
+      "salary_min": 78200.0,
+      "salary_max": 136900.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002285511",
+      "title": "Software Engineer, Infrastructure",
+      "employer": "Neuralink",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002285511",
+      "salary_min": 138000.0,
+      "salary_max": 200000.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002256577",
+      "title": "Engineer IV- Structural",
+      "employer": "ANS",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002256577",
+      "salary_min": 102400.0,
+      "salary_max": 127700.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002238844",
+      "title": "Sr. Physical Security Engineer, Data Center Design Engineering",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002238844?se=ckTxp2r38RGtX7yeciEipw&v=BDB2995ED3A37E5AE7AE079FA3B1BEFA8A78BE82",
+      "salary_min": 136600.0,
+      "salary_max": 184800.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002207524",
+      "title": "Sr. Technical Product Manager",
+      "employer": "eBay",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/land/ad/6002207524?se=ckTxp2r38RGtX7yeciEipw&v=AB3F04C003F06DE0706D048ED77391658307BAAD",
+      "salary_min": 111200.0,
+      "salary_max": 192800.0,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": false
+    },
+    {
+      "posting_id": "6002128789",
+      "title": "Software Product Manager - Customer Support",
+      "employer": "HP",
+      "location": "Austin, Travis County",
+      "published_date": "2026-12-13",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6002128789",
+      "salary_min": 137702.05,
+      "salary_max": 137702.05,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    },
+    {
+      "posting_id": "6001449944",
+      "title": "Lead Principal Application Software Engineer",
+      "employer": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "published_date": "2026-12-12",
+      "source": "adzuna",
+      "url": "https://www.adzuna.com/details/6001449944",
+      "salary_min": 218679.3,
+      "salary_max": 218679.3,
+      "salary_currency": "USD",
+      "salary_period": "year",
+      "salary_is_predicted": true
+    }
+  ],
   "run_notes": {
     "questions_asked": [
       "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
-      "Which city or region in Texas would you like to search in?",
-      "What level of seniority is required (e.g., Junior, Senior, Lead)?"
+      "Which city or region in Texas are you targeting, or is statewide okay?"
     ],
     "answers_given": [
       "Software engineer",
-      "Austin",
-      "(no answer provided)"
+      "Austin"
     ],
     "postings_analyzed": 50,
     "assumptions": [
       "Skills are counted once per posting; spelling variants are merged.",
       "Salaries are annualised and reported in USD.",
+      "35 posting(s) quoted predicted rather than advertised pay; they are excluded from the salary statistics.",
       "Postings were analysed in 2 batches.",
       "The search plan was reviewed and approved before fetching."
     ]
   },
   "fetch_attempts": 1,
+  "fetch_stats": {
+    "raw_results": 50,
+    "valid_postings": 50,
+    "rejected_postings": 0,
+    "duplicates_removed": 0,
+    "unique_postings": 50
+  },
   "status": "briefed",
   "errors": []
 }

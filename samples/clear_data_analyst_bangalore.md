@@ -1,10 +1,10 @@
 # Talent Market Brief — Data Analyst in Bangalore
 
-*Generated 2026-12-13 by Talent Market Scout.*
+*Generated 2026-12-14 by Talent Market Scout.*
 
 ## Summary
 
-Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary of 1,575,000 INR based on a limited pay disclosure sample of 4 postings. Core technical requirements centre around SQL, Python, and ETL.
+Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary of 1,575,000 INR, with top demand centered around ETL and SQL skills.
 
 ## Market snapshot
 
@@ -12,49 +12,65 @@ Analysis of 50 Data Analyst postings in Bangalore reveals a median annual salary
 | --- | --- |
 | Postings analysed | 50 |
 | Recent postings (last 30 days) | 50 |
-| Median annual salary | INR 1,575,000 |
-| Middle 50% (p25–p75) | INR 1,132,500 – INR 1,737,500 |
-| Postings disclosing pay | 8% (4 usable) |
+| Median annual salary (advertised) | INR 1,575,000 |
+| Middle 50% (advertised) | INR 1,512,500 – INR 1,637,500 |
+| Postings disclosing advertised pay | 4% (2 usable) |
 | Skills extracted | 25 |
+
+## Fetch audit
+
+| Stage | Count |
+| --- | --- |
+| Raw API results | 50 |
+| Valid postings | 50 |
+| Rejected (malformed) | 0 |
+| Duplicates removed | 0 |
+| Unique postings analysed | 50 |
+
+### Salary observations (advertised)
+
+| Posting | Annual salary |
+| --- | --- |
+| [5997996462](https://www.adzuna.in/details/5997996462) | INR 1,450,000 / year |
+| [5996474932](https://www.adzuna.in/details/5996474932) | INR 1,700,000 / year |
 
 ## Most requested skills
 
 | Skill | Postings mentioning |
 | --- | --- |
-| SQL | 5 |
+| ETL | 7 |
+| SQL | 6 |
+| AI | 5 |
 | Python | 5 |
-| ETL | 5 |
 | PySpark | 4 |
+| Machine Learning | 3 |
+| Business Intelligence | 3 |
 | Power BI | 3 |
-| AWS | 2 |
-| Databricks | 2 |
-| Apache Iceberg | 1 |
-| OCI Data Flow | 1 |
-| Exadata | 1 |
+| GenAI | 2 |
+| Generative AI | 2 |
 
 ## Employers hiring most
 
+- Infosys Limited — 3 posting(s)
 - Natwest Group — 3 posting(s)
-- Infosys Limited — 2 posting(s)
-- Novo Nordisk — 2 posting(s)
+- Cisco — 2 posting(s)
 - BlackRock — 2 posting(s)
 - Kadel Labs — 2 posting(s)
 
 ## Key insights
 
-- **[high]** Top required skills include SQL, Python, and ETL, each appearing in 5 postings. *(5 posting(s))*
-- **[medium]** PySpark is a frequent technical requirement, noted in 4 postings. *(4 posting(s))*
-- **[medium]** Power BI is requested across 3 postings. *(3 posting(s))*
+- **[medium]** ETL is the most frequently requested skill across the analyzed postings. *(7 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6000607373](https://www.adzuna.in/details/6000607373), [5999909269](https://www.adzuna.in/details/5999909269), [5998142741](https://www.adzuna.in/details/5998142741), [5998125029](https://www.adzuna.in/details/5998125029), +1 more)*
+- **[medium]** SQL is heavily demanded by employers for Data Analyst roles. *(6 posting(s); evidence: [6002068587](https://www.adzuna.in/details/6002068587), [6001451866](https://www.adzuna.in/details/6001451866), [6000805227](https://www.adzuna.in/details/6000805227), [5998125029](https://www.adzuna.in/details/5998125029), [5998119869](https://www.adzuna.in/details/5998119869), +1 more)*
 
 ## Recommendations
 
 - **Suggested title:** Data Analyst
-- **Salary band:** 1,132,500 - 1,737,500 INR
-- **Skills to prioritise:** SQL, Python, ETL, PySpark, Power BI
+- **Salary band:** 1,512,500 - 1,637,500 INR
+- **Skills to prioritise:** ETL, SQL, AI, Python, PySpark
 
 ## Hiring outlook
 
-**Competitive** — Only 8 percent of postings disclose pay, indicating a market where salary transparency is low and competition for top technical talent remains active.
+**Competitive** — Only 4% of postings disclose advertised pay, indicating a tight market with limited salary transparency. *Evidence: [5997996462](https://www.adzuna.in/details/5997996462), [5996474932](https://www.adzuna.in/details/5996474932)*
 
 ## Questions asked and answers given
 
@@ -67,6 +83,61 @@ _The request was specific enough; no clarification was needed._
 - Postings were analysed in 2 batches.
 - The search plan was reviewed and approved before fetching.
 
-**Search executed:** Data Analyst, Junior Data Analyst, Data Analytics Professional in Bangalore, looking back 30 days.
+**Search executed:** Data Analyst in Bangalore, looking back 30 days.
+
+## Appendix: evidence register
+
+| Posting | Employer | Title | Published | Salary | Source | Link |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6002736586 | Hewlett Packard Enterprise | AI and Machine Learning Engineer | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002736586) |
+| 6002221089 | ThermoFisher Scientific | Data Specialist III | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002221089) |
+| 6002220974 | Target | Data Analyst | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002220974) |
+| 6002218969 | Cisco | Data Analyst | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002218969) |
+| 6002218516 | Amazon | Sr PMT - AI Tools, International Seller Services | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002218516) |
+| 6002068587 | Infosys Limited | IT Delivery | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002068587) |
+| 6002068519 | ascendion | Group Lead Takeda | 2026-12-13 | n/a | adzuna | [open](https://www.adzuna.in/details/6002068519) |
+| 6001461608 | Cisco | Data Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6001461608) |
+| 6001451866 | Oracle | Senior Application Solution Developer | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6001451866) |
+| 6001450010 | Revantage | Associate, FP&A | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6001450010) |
+| 6001449747 | ADTM Adenza Technology de Mexico S de RL de CV | Sr. Specialist, Data & AI Forward Deployed Engineer | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6001449747) |
+| 6001443804 | Olyv | Senior Product Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6001443804) |
+| 6001429083 | Future Standard | Senior Analyst/Associate - Data Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6001429083) |
+| 6000817528 | Veralto | Market Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000817528) |
+| 6000814523 | Stanley Black and Decker | Sr. Data Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000814523) |
+| 6000805333 | Labcorp | Clinical Data Analyst II | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000805333) |
+| 6000805227 | Kyndryl | Data Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000805227) |
+| 6000804540 | Insight Global | Data Analyst | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000804540) |
+| 6000798398 | GE HealthCare | Software Engineer - Reltio Customer Master | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000798398) |
+| 6000792623 | ADM | Senior Data Scientist | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000792623) |
+| 6000607373 | Infosys Limited | AWS Data Engineer | 2026-12-12 | n/a | adzuna | [open](https://www.adzuna.in/details/6000607373) |
+| 5999963941 | Novo Nordisk | Data Governance Lead - Workforce Intelligence (HR) | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999963941) |
+| 5999938052 | CSC | Senior Finance Operations Specialist | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999938052) |
+| 5999909269 | Natwest Group | Quantexa Data Engineer, AVP | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999909269) |
+| 5999632139 | ASSPL - Karnataka | Sr PMT - AI Tools, International Seller Services | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999632139) |
+| 5999171090 | BlackRock | Analyst, Data Management | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999171090) |
+| 5999169974 | Epsilon | Senior Manager Software Engineering | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999169974) |
+| 5999006242 | Kadel Labs | Data Modeller | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5999006242) |
+| 5998965560 | People Prime Worldwide Private Limited | Denodo Sr Developer | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5998965560) |
+| 5998843087 | Tazapay | Lead Data Scientist | 2026-12-11 | n/a | adzuna | [open](https://www.adzuna.in/details/5998843087) |
+| 5998142741 | Natwest Group | Data Engineer, AVP | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5998142741) |
+| 5998138358 | State Street | AML/KYC Management Information (MI) & Reporting - Senior Associate | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5998138358) |
+| 5998125029 | Zensar Technologies | DE&A - Core - Advanced Data Engineering - Data Testing | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5998125029) |
+| 5998119922 | Lowe's Home Centers | IND_Senior_Analyst BA_Digital Category Experience | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5998119922) |
+| 5998119869 | Azira | GIS Analyst - Data Solutions | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5998119869) |
+| 5998080541 | InMobi | Product Manager – Ads Data Platform | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5998080541) |
+| 5997996462 | Scripbox | Senior Data Analyst | 2026-12-10 | INR 1,100,000 - INR 1,800,000 / year | adzuna | [open](https://www.adzuna.in/details/5997996462) |
+| 5997830362 | Apna | Business and Growth Analyst | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5997830362) |
+| 5997133004 | MongoDB | Director, Analytics | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5997133004) |
+| 5997131709 | Cognizant | Sr. Designer | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5997131709) |
+| 5996926719 | Schneider Electric | Lead, Digital Governance and IT Data Analyst | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5996926719) |
+| 5996916470 | Infosys Limited | Azure, databricks, Pyspark, Python | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5996916470) |
+| 5996916287 | IBM | Process Analyst Human Resource Operations - EDM | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5996916287) |
+| 5996767200 | Smiths Detection | Senior Data Analyst | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5996767200) |
+| 5996474932 | Kadel Labs | Data Modeller | 2026-12-10 | INR 1,600,000 - INR 1,800,000 / year | adzuna | [open](https://www.adzuna.in/details/5996474932) |
+| 5996474925 | Evnek Technologies Pvt Ltd | Data Engineer | 2026-12-10 | n/a | adzuna | [open](https://www.adzuna.in/details/5996474925) |
+| 5996267978 | BlackRock | Analyst, Data Management | 2026-12-09 | n/a | adzuna | [open](https://www.adzuna.in/details/5996267978) |
+| 5996267859 | Natwest Group | Data Engineer - Retail Data Factory, AVP | 2026-12-09 | n/a | adzuna | [open](https://www.adzuna.in/details/5996267859) |
+| 5996267281 | MiQ | Sr Product Analyst | 2026-12-09 | n/a | adzuna | [open](https://www.adzuna.in/details/5996267281) |
+| 5996255177 | Cushman & Wakefield | Salesforce Data & Reporting Analyst | 2026-12-09 | n/a | adzuna | [open](https://www.adzuna.in/details/5996255177) |
 
 _Data source: Adzuna job search API, analysed with Gemini (Groq fallback)._

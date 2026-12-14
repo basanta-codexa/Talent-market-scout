@@ -8,7 +8,6 @@ which also gives the brief its ``batch_count``.
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Iterable, Iterator
 
 from pydantic import BaseModel, Field
@@ -101,7 +100,7 @@ def extract_skills(
     if not postings:
         return [], 0
 
-    counter: Counter[str] = Counter()
+    skill_ids: dict[str, list[str]] = {}
     batches = list(_chunks(postings, max(1, batch_size)))
 
     for batch in batches:
@@ -130,16 +129,20 @@ def extract_skills(
                 continue
             counted_indices.add(item.posting_index)
 
+            posting = batch[item.posting_index]
             canonical = {
                 normalize_skill(skill)
                 for skill in item.skills
                 if skill and skill.strip()
             }
             for skill in canonical:
-                counter[skill] += 1
+                ids = skill_ids.setdefault(skill, [])
+                if posting.id not in ids:
+                    ids.append(posting.id)
 
+    ranked = sorted(skill_ids.items(), key=lambda item: -len(item[1]))
     skills = [
-        SkillCount(skill=skill, count=count)
-        for skill, count in counter.most_common(MAX_SKILLS)
+        SkillCount(skill=skill, count=len(ids), posting_ids=ids)
+        for skill, ids in ranked[:MAX_SKILLS]
     ]
     return skills, len(batches)

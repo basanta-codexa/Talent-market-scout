@@ -56,10 +56,13 @@ def test_extract_skills_counts_once_per_posting_and_merges_variants():
         postings, llm=_FakeLLM([batch]), batch_size=10
     )
     counts = {skill.skill: skill.count for skill in skills}
+    ids = {skill.skill: skill.posting_ids for skill in skills}
 
     assert counts["PostgreSQL"] == 2  # Postgres + PostgreSQL, once per posting
     assert counts["SQL"] == 1  # duplicate within a posting counted once
     assert counts["Python"] == 1
+    assert ids["PostgreSQL"] == ["1", "2"]
+    assert ids["SQL"] == ["1"]
     assert batch_count == 1
 
 
@@ -84,12 +87,16 @@ def test_extract_skills_batches_and_ignores_duplicate_indices():
         postings, llm=_FakeLLM(batches), batch_size=2
     )
     counts = {skill.skill: skill.count for skill in skills}
+    ids = {skill.skill: skill.posting_ids for skill in skills}
 
     assert batch_count == 3
     assert counts["SQL"] == 1
+    assert ids["SQL"] == ["0"]
     assert "Python" not in counts  # duplicate index within the same batch ignored
     assert counts["AWS"] == 1
+    assert ids["AWS"] == ["2"]
     assert counts["Go"] == 1
+    assert ids["Go"] == ["4"]
 
 
 def test_extract_skills_empty_returns_no_calls():

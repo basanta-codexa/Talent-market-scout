@@ -16,11 +16,12 @@ from typing import Literal
 
 from langgraph.types import interrupt
 
-from talent_scout.analysis import analyze_postings
+from talent_scout.analysis import analyze_postings, build_evidence
 from talent_scout.brief import build_assumptions, fallback_brief, generate_brief
 from talent_scout.intake import assess_request, heuristic_questions
 from talent_scout.models import (
     Clarification,
+    FetchStats,
     Posting,
     SalaryPeriod,
     SearchPlan,
@@ -217,11 +218,12 @@ def _query_for(plan_: SearchPlan, attempt: int) -> tuple[str, int]:
 
 def _search_postings(
     plan_: SearchPlan, attempt: int, remaining: int
-) -> tuple[list[Posting], list[str]]:
+) -> tuple[list[Posting], list[str], FetchStats]:
     """Call the Adzuna tool for one attempt, paging up to 200 results."""
     variant, days_back = _query_for(plan_, attempt)
     collected: dict[str, Posting] = {}
     errors: list[str] = []
+    stats = FetchStats()
     pages = min(max(1, math.ceil(max(remaining, 1) / 50)), 4)
 
     for page in range(1, pages + 1):
@@ -244,17 +246,24 @@ def _search_postings(
 
         if not rows:
             break
+        stats.raw_results += len(rows)
         for row in rows:
             try:
                 posting = Posting(**row)
             except Exception:
+                stats.rejected_postings += 1
                 continue  # skip a single malformed posting, keep the batch
-            collected.setdefault(posting.id, posting)
+            stats.valid_postings += 1
+            if posting.id in collected:
+                stats.duplicates_removed += 1
+            else:
+                collected[posting.id] = posting
         remaining -= len(rows)
         if remaining <= 0:
             break
 
-    return list(collected.values()), errors
+    stats.unique_postings = len(collected)
+    return list(collected.values()), errors, stats
 
 
 def _stub_postings(plan_: SearchPlan, attempt: int) -> list[Posting]:
@@ -275,6 +284,16 @@ def _stub_postings(plan_: SearchPlan, attempt: int) -> list[Posting]:
     ]
 
 
+def _add_stats(first: FetchStats, second: FetchStats) -> FetchStats:
+    """Add the counters from two fetch stages; the caller sets unique_postings."""
+    return FetchStats(
+        raw_results=first.raw_results + second.raw_results,
+        valid_postings=first.valid_postings + second.valid_postings,
+        rejected_postings=first.rejected_postings + second.rejected_postings,
+        duplicates_removed=first.duplicates_removed + second.duplicates_removed,
+    )
+
+
 def fetch(state: AgentState) -> dict:
     """Fetch real postings, dedupe across attempts, and record failures."""
     plan_ = state["search_plan"]
@@ -282,14 +301,17 @@ def fetch(state: AgentState) -> dict:
     postings = list(state.get("postings") or [])
     sightings = dict(state.get("sightings") or {})
     errors = list(state.get("errors") or [])
+    cumulative = state.get("fetch_stats") or FetchStats()
+    attempt_stats = FetchStats()
 
     if get_settings().adzuna_configured:
         new_postings: list[Posting] = []
         if attempt == 0:
             # First attempt: let the model decide the tool calls.
             try:
-                new_postings, agent_errors = collect_postings(plan_)
+                new_postings, agent_errors, agent_stats = collect_postings(plan_)
                 errors.extend(agent_errors)
+                attempt_stats = agent_stats
             except Exception as exc:
                 errors.append(
                     f"Model-driven search failed; using direct search: {exc}"
@@ -297,27 +319,39 @@ def fetch(state: AgentState) -> dict:
 
         if not new_postings:
             # Fallback, and the broadening path for retries, is deterministic.
-            fallback_postings, fetch_errors = _search_postings(
+            fallback_postings, fetch_errors, fallback_stats = _search_postings(
                 plan_, attempt, remaining=plan_.target_postings - len(postings)
             )
             errors.extend(fetch_errors)
             new_postings = fallback_postings
+            attempt_stats = _add_stats(attempt_stats, fallback_stats)
     else:
         new_postings = _stub_postings(plan_, attempt)
+        attempt_stats = FetchStats(
+            raw_results=len(new_postings),
+            valid_postings=len(new_postings),
+            unique_postings=len(new_postings),
+        )
         errors.append(
             "Adzuna is not configured; used synthetic postings. "
             "Set ADZUNA_APP_ID and ADZUNA_APP_KEY in .env for real data."
         )
 
     for posting in new_postings:
-        sightings[posting.id] = sightings.get(posting.id, 0) + 1
-        if sightings[posting.id] > 1:  # seen in an earlier query or page
-            continue
+        if posting.id in sightings:
+            attempt_stats.duplicates_removed += 1
+            sightings[posting.id] += 1
+            continue  # seen in an earlier query, page or attempt
+        sightings[posting.id] = 1
         postings.append(posting)
+
+    stats = _add_stats(cumulative, attempt_stats)
+    stats.unique_postings = len(postings)
 
     return {
         "postings": postings,
         "sightings": sightings,
+        "fetch_stats": stats,
         "fetch_attempts": attempt + 1,
         "errors": errors,
         "status": f"fetched attempt {attempt + 1} ({len(postings)} postings)",
@@ -368,6 +402,7 @@ def analyze(state: AgentState) -> dict:
     )
     return {
         "analysis": analysis,
+        "evidence": build_evidence(postings),
         "errors": errors,
         "status": f"analysed {len(postings)} postings in {batch_count} batch(es)",
     }
@@ -409,6 +444,7 @@ def brief(state: AgentState) -> dict:
             questions=questions,
             answers=answers,
             assumptions=assumptions,
+            evidence=state.get("evidence") or [],
         )
     except Exception as exc:
         errors.append(f"Brief generation failed; used factual fallback: {exc}")

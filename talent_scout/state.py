@@ -17,10 +17,12 @@ from typing import TypedDict
 
 from talent_scout.models import (
     Clarification,
+    FetchStats,
     HiringRequest,
     MarketAnalysis,
     MarketBrief,
     Posting,
+    PostingEvidence,
     RunNotes,
     SearchPlan,
 )
@@ -41,9 +43,11 @@ class AgentState(TypedDict, total=False):
     postings: list[Posting]
     fetch_attempts: int  # 0..2; incremented each time we broaden the search
     sightings: dict[str, int]  # posting id -> times seen across queries (dedupe)
+    fetch_stats: FetchStats  # raw / valid / rejected / deduplicated counts
 
     # --- Analysis (Step 4) -------------------------------------------------
     analysis: MarketAnalysis
+    evidence: list[PostingEvidence]  # compact register built from the deduplicated postings
 
     # --- Brief (Step 5) ----------------------------------------------------
     brief: MarketBrief

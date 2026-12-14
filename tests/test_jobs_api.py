@@ -62,6 +62,35 @@ def test_normalize_without_salary_or_created() -> None:
     assert out["created"] is None
 
 
+def test_normalize_strips_tracking_parameters_from_urls() -> None:
+    out = _normalize(
+        {
+            "id": 123,
+            "title": "Data Analyst",
+            "redirect_url": (
+                "https://example.com/job/123?utm_medium=api&utm_source=appid"
+            ),
+        },
+        "in",
+    )
+
+    assert out["url"] == "https://example.com/job/123"
+    assert "appid" not in out["url"]
+
+
+def test_normalize_keeps_meaningful_url_parameters() -> None:
+    out = _normalize(
+        {
+            "id": 123,
+            "title": "Data Analyst",
+            "redirect_url": "https://example.com/job?id=123&utm_source=appid",
+        },
+        "in",
+    )
+
+    assert out["url"] == "https://example.com/job?id=123"
+
+
 def test_normalize_preserves_salary_prediction_provenance() -> None:
     def normalize(flag):
         return _normalize(
@@ -120,16 +149,22 @@ def test_search_raises_on_http_error() -> None:
         return httpx.Response(500, json={"error": "boom"})
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(RuntimeError) as excinfo:
         _search(
-            app_id="id",
-            app_key="key",
+            app_id="secret-id",
+            app_key="secret-key",
             country="in",
             query="q",
             location="l",
             client=client,
         )
     client.close()
+
+    message = str(excinfo.value)
+    assert "HTTP 500" in message
+    assert "secret-id" not in message
+    assert "secret-key" not in message
+    assert "app_key" not in message
 
 
 def test_results_per_page_is_clamped_to_50() -> None:

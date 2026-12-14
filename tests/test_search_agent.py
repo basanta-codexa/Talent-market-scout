@@ -79,10 +79,15 @@ def test_collect_postings_executes_model_tool_calls():
     )
     tool = _FakeTool([_row(1), _row(2)])
 
-    postings, errors = collect_postings(_plan(), llm=model, tool=tool)
+    postings, errors, stats = collect_postings(_plan(), llm=model, tool=tool)
 
     assert {p.id for p in postings} == {"1", "2"}
     assert errors == []
+    assert stats.raw_results == 2
+    assert stats.valid_postings == 2
+    assert stats.rejected_postings == 0
+    assert stats.duplicates_removed == 0
+    assert stats.unique_postings == 2
     assert len(tool.calls) == 1
     # Defaults were filled in from the plan.
     assert tool.calls[0]["location"] == "Bangalore"
@@ -99,10 +104,11 @@ def test_collect_postings_handles_tool_errors():
     )
     tool = _FakeTool(error=RuntimeError("rate limited"))
 
-    postings, errors = collect_postings(_plan(), llm=model, tool=tool)
+    postings, errors, stats = collect_postings(_plan(), llm=model, tool=tool)
 
     assert postings == []
     assert any("rate limited" in error for error in errors)
+    assert stats.unique_postings == 0
     assert len(tool.calls) == 1
 
 
@@ -110,8 +116,29 @@ def test_collect_postings_stops_when_model_makes_no_tool_calls():
     model = _FakeModel([AIMessage(content="no calls", tool_calls=[])])
     tool = _FakeTool([_row(1)])
 
-    postings, errors = collect_postings(_plan(), llm=model, tool=tool)
+    postings, errors, stats = collect_postings(_plan(), llm=model, tool=tool)
 
     assert postings == []
     assert errors == []
+    assert stats.unique_postings == 0
     assert tool.calls == []
+
+
+def test_collect_postings_reports_rejected_and_duplicate_rows():
+    model = _FakeModel(
+        [
+            AIMessage(content="", tool_calls=[_tool_call()]),
+            AIMessage(content="done", tool_calls=[]),
+        ]
+    )
+    tool = _FakeTool([_row(1), _row(1), {"title": "missing id"}])
+
+    postings, errors, stats = collect_postings(_plan(), llm=model, tool=tool)
+
+    assert [p.id for p in postings] == ["1"]
+    assert errors == []
+    assert stats.raw_results == 3
+    assert stats.valid_postings == 2
+    assert stats.rejected_postings == 1
+    assert stats.duplicates_removed == 1
+    assert stats.unique_postings == 1

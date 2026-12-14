@@ -106,6 +106,33 @@ class Posting(BaseModel):
     source: str = "adzuna"
 
 
+class FetchStats(BaseModel):
+    """Provenance counts from fetching: what arrived and what survived cleaning."""
+
+    raw_results: int = Field(0, ge=0, description="Rows returned before validation.")
+    valid_postings: int = Field(0, ge=0, description="Rows that parsed as a Posting.")
+    rejected_postings: int = Field(0, ge=0, description="Rows that failed validation.")
+    duplicates_removed: int = Field(0, ge=0, description="Valid rows dropped as duplicates.")
+    unique_postings: int = Field(0, ge=0, description="Final deduplicated posting count.")
+
+
+class PostingEvidence(BaseModel):
+    """Compact, linkable evidence for one posting; never the full advertisement."""
+
+    posting_id: str
+    title: str
+    employer: str | None = None
+    location: str | None = None
+    published_date: date | None = None
+    source: str = "adzuna"
+    url: str | None = None
+    salary_min: float | None = None
+    salary_max: float | None = None
+    salary_currency: str | None = None
+    salary_period: SalaryPeriod = SalaryPeriod.unknown
+    salary_is_predicted: bool | None = None
+
+
 # --------------------------------------------------------------------------- #
 # Analysis (Step 4)
 # --------------------------------------------------------------------------- #
@@ -114,12 +141,24 @@ class Posting(BaseModel):
 class EmployerCount(BaseModel):
     employer: str
     count: int = Field(..., ge=0)
+    posting_ids: list[str] = Field(default_factory=list)
 
 
 class DemandAnalysis(BaseModel):
     total_postings: int = Field(..., ge=0)
     recent_postings: int = Field(0, ge=0)
     top_employers: list[EmployerCount] = Field(default_factory=list)
+    posting_ids: list[str] = Field(default_factory=list)
+    recent_posting_ids: list[str] = Field(default_factory=list)
+
+
+class SalaryObservation(BaseModel):
+    """One advertised salary observation behind the pay statistics."""
+
+    posting_id: str
+    annual_salary: float
+    currency: str
+    period: SalaryPeriod
 
 
 class CompensationAnalysis(BaseModel):
@@ -132,11 +171,14 @@ class CompensationAnalysis(BaseModel):
     sample_size: int = Field(0, ge=0)
     predicted_share: float = Field(0.0, ge=0.0, le=1.0)
     predicted_sample_size: int = Field(0, ge=0)
+    posting_ids: list[str] = Field(default_factory=list)
+    salary_observations: list[SalaryObservation] = Field(default_factory=list)
 
 
 class SkillCount(BaseModel):
     skill: str
     count: int = Field(..., ge=0)
+    posting_ids: list[str] = Field(default_factory=list)
 
 
 class MarketAnalysis(BaseModel):
@@ -156,6 +198,7 @@ class Insight(BaseModel):
     statement: str
     confidence: Confidence
     supporting_postings: int = Field(..., ge=0)
+    evidence_ids: list[str] = Field(default_factory=list)
 
 
 class Recommendation(BaseModel):
@@ -177,4 +220,5 @@ class MarketBrief(BaseModel):
     recommendations: Recommendation
     hiring_outlook: HiringOutlook
     outlook_reason: str
+    outlook_evidence_ids: list[str] = Field(default_factory=list)
     run_notes: RunNotes

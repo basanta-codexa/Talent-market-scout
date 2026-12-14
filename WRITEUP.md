@@ -11,10 +11,11 @@ START → intake ─┬─ clarify ─┐
 ```
 
 `AgentState` is a `TypedDict` of Pydantic models: `request`, `clarifications`,
-`search_plan`, `plan_approved`, `postings`, `sightings`, `fetch_attempts`, `analysis`,
-`brief`, `run_notes`, `errors`, `status`. One object is threaded through every node, and
-each node returns only the keys it changes. Pydantic validates values before they enter the
-checkpoint, so a malformed posting or brief fails at the boundary instead of spreading.
+`search_plan`, `plan_approved`, `postings`, `sightings`, `fetch_attempts`, `fetch_stats`,
+`analysis`, `evidence`, `brief`, `run_notes`, `errors`, `status`. One object is threaded
+through every node, and each node returns only the keys it changes. Pydantic validates values
+before they enter the checkpoint, so a malformed posting or brief fails at the boundary
+instead of spreading.
 
 Routing is computed from the data, not stored flags. `route_after_intake` asks whether
 there are unanswered questions; `route_after_fetch` compares the posting count with the
@@ -24,8 +25,11 @@ target and the retry count with the hard cap of two. This keeps decisions review
 The split between model and code is deliberate. The LLM handles judgement: clarity,
 search planning, skill extraction and brief narrative. Deterministic code handles
 correctness: salary annualisation, quartiles, pay-disclosure share, recency, employer
-counts, deduplication, "count a skill once per posting", and the run notes. The jobs API is
-a real `@tool` bound with `bind_tools`; the model chooses the first attempt's tool calls
+counts, deduplication, "count a skill once per posting", and the run notes. Every aggregate
+keeps the posting IDs behind it, and a compact evidence register (ID, title, employer,
+location, date, source, link) is built from the deduplicated postings. The brief may cite only
+IDs from that register; invented IDs are dropped and replaced with real postings. The jobs API
+is a real `@tool` bound with `bind_tools`; the model chooses the first attempt's tool calls
 (capped at two). Retries and fallbacks are deterministic so a bad plan cannot exhaust the
 limited Adzuna quota.
 
@@ -54,13 +58,13 @@ checkpoint thread.
 
 - **Skills are undercounted.** Adzuna's search endpoint returns truncated descriptions, so
   many postings expose no usable skill text. Counts show emphasis, not true prevalence;
-  the clear sample's top skill appears in only 5 of 50 postings. The brief lowers
+  the clear sample's top skill appears in only 7 of 50 postings. The brief lowers
   confidence when evidence is thin.
-- **Compensation is directional.** Only 4 of 50 postings in the clear sample disclosed a
-  usable advertised salary. Annualisation assumes full-time conventions (2,080 hours, 260
-  days), ignores bonuses/equity and does not convert currencies. Predicted salaries and
-  unknown- or mismatched-currency figures are excluded from the medians and reported
-  separately rather than mixed.
+- **Compensation is directional.** Only 2 of 50 postings in the clear sample disclosed a
+  usable advertised salary, so the median rests on a very small sample. Annualisation
+  assumes full-time conventions (2,080 hours, 260 days), ignores bonuses/equity and does not
+  convert currencies. Predicted salaries and unknown- or mismatched-currency figures are
+  excluded from the medians and reported separately rather than mixed.
 - **Country selection is heuristic.** `search_jobs` infers the Adzuna endpoint from
   location text. Common cities, states and countries work; unknown or ambiguous places
   fall back to `ADZUNA_COUNTRY` and can hit the wrong market.
@@ -77,8 +81,8 @@ checkpoint thread.
 First, deploy the existing Streamlit UI with authentication and a durable checkpointer;
 then `Send`-based parallel skill batches and a LangGraph `Store` for preferences such as
 currency. For evidence quality I would fetch fuller job descriptions, detect salary periods
-from ad text, add FX conversion and fuzzy cross-publisher deduplication, and attach posting
-IDs to each insight so every number is click-through traceable. Finally, a golden-set
+from ad text, add FX conversion, fuzzy cross-publisher deduplication, and relevance filtering
+so broad titles such as "Engineer" do not pull in unrelated adverts. Finally, a golden-set
 evaluation harness with schema and coverage assertions would make prompt changes safe.
 
-The repository has 110 offline tests and two live sample runs in `samples/`.
+The repository has 128 offline tests and two live sample runs in `samples/`.

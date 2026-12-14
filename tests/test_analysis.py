@@ -11,6 +11,7 @@ from talent_scout.analysis import (
     analyze_demand,
     analyze_postings,
     annual_salary,
+    build_evidence,
 )
 from talent_scout.models import Posting, SalaryPeriod, SkillCount
 
@@ -133,6 +134,13 @@ def test_compensation_quartiles_and_disclosure_share():
     assert comp.disclosed_share == 0.75
     assert comp.currency == "INR"
     assert comp.period == SalaryPeriod.year
+    assert comp.posting_ids == ["1", "2", "3"]
+    assert [o.posting_id for o in comp.salary_observations] == ["1", "2", "3"]
+    assert [o.annual_salary for o in comp.salary_observations] == [
+        100_000,
+        200_000,
+        300_000,
+    ]
 
 
 def test_compensation_handles_single_value():
@@ -285,8 +293,45 @@ def test_demand_counts_recency_and_top_employers():
 
     assert demand.total_postings == 4
     assert demand.recent_postings == 2  # Dec 10 and Dec 12 are within 30 days
+    assert demand.posting_ids == ["1", "2", "3", "4"]
+    assert demand.recent_posting_ids == ["1", "3"]
     assert demand.top_employers[0].employer == "Acme"
     assert demand.top_employers[0].count == 2
+    assert demand.top_employers[0].posting_ids == ["1", "2"]
+    assert demand.top_employers[1].posting_ids == ["3"]
+
+
+def test_build_evidence_is_compact_and_keeps_provenance():
+    postings = [
+        Posting(
+            id="42",
+            title="Senior Data Analyst",
+            company="Acme",
+            location="Bangalore",
+            description="a very long advertisement that must not be copied",
+            salary_min=100_000,
+            salary_max=150_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+            salary_is_predicted=False,
+            created=date(2026, 12, 10),
+            url="https://example.com/job/42",
+            source="adzuna",
+        )
+    ]
+
+    evidence = build_evidence(postings)
+
+    assert len(evidence) == 1
+    item = evidence[0]
+    assert item.posting_id == "42"
+    assert item.employer == "Acme"
+    assert item.published_date == date(2026, 12, 10)
+    assert item.url == "https://example.com/job/42"
+    assert item.salary_min == 100_000
+    assert item.salary_is_predicted is False
+    # The full advertisement is deliberately not carried into the evidence register.
+    assert not hasattr(item, "description")
 
 
 def test_analyze_postings_assembles_full_result():
