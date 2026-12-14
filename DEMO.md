@@ -13,7 +13,7 @@ ambiguous request live, and explain the key design decisions. Keep it under thre
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pytest -q          # optional quick confidence check: 99 passed
+python -m pytest -q          # optional quick confidence check: 110 passed
 ```
 
 Prefer to record the web UI? Run `streamlit run app.py`; it shows the same two pauses as
@@ -104,7 +104,7 @@ Country selection is heuristic, and dedupe is by Adzuna ID, so cross-posted jobs
 inflate volume. With more time I'd add a web UI, `Send`-parallel batches, durable
 checkpoints, full job descriptions and posting-level evidence links."
 
-**Close:** "99 offline tests, no network needed; two live samples in `samples/`."
+**Close:** "110 offline tests, no network needed; two live samples in `samples/`."
 
 ---
 

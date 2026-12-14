@@ -5,6 +5,7 @@ from __future__ import annotations
 from talent_scout.brief import (
     BriefDraft,
     build_assumptions,
+    build_facts,
     fallback_brief,
     generate_brief,
 )
@@ -115,6 +116,39 @@ def test_build_assumptions_mentions_batches():
     analysis = _analysis(batch_count=3)
     notes = build_assumptions(postings_count=20, target=20, analysis=analysis)
     assert any("3 batches" in note for note in notes)
+
+
+def test_build_assumptions_flags_predicted_salaries():
+    analysis = _analysis(
+        compensation=CompensationAnalysis(
+            currency="INR",
+            period=SalaryPeriod.year,
+            median=1_000_000,
+            sample_size=10,
+            disclosed_share=0.5,
+            predicted_share=0.25,
+            predicted_sample_size=5,
+        )
+    )
+    notes = build_assumptions(postings_count=20, target=20, analysis=analysis)
+    assert any("predicted" in note.lower() for note in notes)
+
+
+def test_build_facts_reports_predicted_pay_separately():
+    analysis = _analysis(
+        compensation=CompensationAnalysis(
+            currency="INR",
+            period=SalaryPeriod.year,
+            median=1_000_000,
+            sample_size=10,
+            disclosed_share=0.5,
+            predicted_share=0.25,
+            predicted_sample_size=5,
+        )
+    )
+    facts = build_facts(role="Data Analyst", location="Bangalore", analysis=analysis)
+
+    assert "Predicted-pay postings (excluded from pay statistics): 5" in facts
 
 
 def test_fallback_brief_is_complete():

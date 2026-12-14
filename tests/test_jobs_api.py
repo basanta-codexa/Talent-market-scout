@@ -35,6 +35,7 @@ def test_normalize_maps_adzuna_fields_to_posting() -> None:
         "description": "desc",
         "salary_min": 800000,
         "salary_max": 1200000,
+        "salary_is_predicted": "0",
         "created": "2026-12-01T10:00:00Z",
         "redirect_url": "https://example.com/job/123",
     }
@@ -45,6 +46,7 @@ def test_normalize_maps_adzuna_fields_to_posting() -> None:
     assert out["location"] == "Bangalore, India"
     assert out["salary_currency"] == "INR"
     assert out["salary_period"] == "year"
+    assert out["salary_is_predicted"] is False
     assert out["created"] == "2026-12-01"
     assert out["url"] == "https://example.com/job/123"
     assert out["source"] == "adzuna"
@@ -56,7 +58,35 @@ def test_normalize_without_salary_or_created() -> None:
     assert out["salary_period"] == "unknown"
     assert out["salary_currency"] == "GBP"
     assert out["salary_min"] is None
+    assert out["salary_is_predicted"] is None
     assert out["created"] is None
+
+
+def test_normalize_preserves_salary_prediction_provenance() -> None:
+    def normalize(flag):
+        return _normalize(
+            {
+                "id": 1,
+                "title": "X",
+                "salary_min": 100_000,
+                "salary_is_predicted": flag,
+            },
+            "in",
+        )["salary_is_predicted"]
+
+    assert normalize("1") is True
+    assert normalize(1) is True
+    assert normalize("0") is False
+    assert normalize(0) is False
+    assert normalize(None) is None
+    assert normalize("unexpected") is None
+
+
+def test_normalize_drops_prediction_flag_without_salary() -> None:
+    out = _normalize({"id": 1, "title": "X", "salary_is_predicted": "1"}, "in")
+
+    assert out["salary_is_predicted"] is None
+    assert out["salary_period"] == "unknown"
 
 
 def test_search_builds_request_and_parses_results() -> None:

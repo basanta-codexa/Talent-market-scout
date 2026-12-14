@@ -94,6 +94,13 @@ class Posting(BaseModel):
     salary_max: float | None = None
     salary_currency: str | None = None
     salary_period: SalaryPeriod = SalaryPeriod.unknown
+    salary_is_predicted: bool | None = Field(
+        None,
+        description=(
+            "True when the source estimated the salary instead of the employer "
+            "advertising it. None means the source did not say."
+        ),
+    )
     created: date | None = None
     url: str | None = None
     source: str = "adzuna"
@@ -123,6 +130,8 @@ class CompensationAnalysis(BaseModel):
     p75: float | None = None
     disclosed_share: float = Field(0.0, ge=0.0, le=1.0)
     sample_size: int = Field(0, ge=0)
+    predicted_share: float = Field(0.0, ge=0.0, le=1.0)
+    predicted_sample_size: int = Field(0, ge=0)
 
 
 class SkillCount(BaseModel):

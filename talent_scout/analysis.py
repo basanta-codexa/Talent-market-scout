@@ -3,13 +3,16 @@
 These are pure functions over ``Posting`` objects, so they are easy to test and
 reason about. Skills extraction needs an LLM and lives in a later step.
 
-Salary handling is deliberately explicit: postings can quote hourly, daily,
-monthly or annual pay, and some quote none at all. We annualise only what can be
-annualised, and never silently mix currencies.
+Salary handling is deliberately explicit. Postings can quote hourly, daily,
+monthly or annual pay, some quote none, and some figures are *predicted* by the
+source rather than advertised by the employer. We annualise only advertised
+salaries in a single known currency, and report predicted salaries separately so
+they never inflate the median or the pay-disclosure share.
 """
 
 from __future__ import annotations
 
+import math
 import statistics
 from collections import Counter
 from datetime import date, timedelta
@@ -33,27 +36,43 @@ ANNUAL_MULTIPLIER: dict[SalaryPeriod, float] = {
 }
 
 
+def _has_salary(posting: Posting) -> bool:
+    return posting.salary_min is not None or posting.salary_max is not None
+
+
+def _is_predicted(posting: Posting) -> bool:
+    """A missing ``salary_is_predicted`` flag is treated as advertised pay."""
+    return posting.salary_is_predicted is True
+
+
+def _usable_values(posting: Posting) -> list[float]:
+    """Positive, finite salary bounds; an inverted range is rejected."""
+    values = [
+        float(value)
+        for value in (posting.salary_min, posting.salary_max)
+        if value is not None and math.isfinite(value) and value > 0
+    ]
+    if len(values) == 2 and values[0] > values[1]:
+        return []
+    return values
+
+
 def annual_salary(posting: Posting, *, target_currency: str | None = None) -> float | None:
     """Annualised salary midpoint for a posting, or ``None`` if unusable.
 
     Uses the average of the min/max that are present. When ``target_currency``
-    is given, postings in a different currency are excluded so the median is
-    computed in a single currency.
+    is given, the posting must have that exact known currency; unknown
+    currencies never enter a known-currency statistic. Predicted salaries are
+    filtered by the caller, not here.
     """
     if posting.salary_period not in ANNUAL_MULTIPLIER:
         return None
-    if (
-        target_currency
-        and posting.salary_currency
-        and posting.salary_currency.upper() != target_currency.upper()
-    ):
-        return None
+    if target_currency:
+        currency = (posting.salary_currency or "").strip().upper()
+        if not currency or currency != target_currency.strip().upper():
+            return None
 
-    values = [
-        value
-        for value in (posting.salary_min, posting.salary_max)
-        if value is not None and value > 0
-    ]
+    values = _usable_values(posting)
     if not values:
         return None
 
@@ -72,41 +91,68 @@ def _quartiles(values: list[float]) -> tuple[float | None, float | None, float |
     return statistics.median(values), p25, p75
 
 
+def _resolve_currency(
+    postings: list[Posting], target_currency: str | None
+) -> str | None:
+    """Pick the one currency used for statistics.
+
+    An explicit target wins. Otherwise the most common known ISO code among
+    salary-bearing postings is used; postings with no currency never vote and
+    never enter the statistics.
+    """
+    if target_currency and target_currency.strip():
+        return target_currency.strip().upper()
+
+    currencies = Counter(
+        currency
+        for posting in postings
+        if _has_salary(posting)
+        and (currency := (posting.salary_currency or "").strip().upper())
+    )
+    return currencies.most_common(1)[0][0] if currencies else None
+
+
 def analyze_compensation(
     postings: list[Posting], *, target_currency: str | None = None
 ) -> CompensationAnalysis:
-    """Median / middle-50% annual pay and the share of postings disclosing pay."""
-    disclosed = [
+    """Advertised annual pay statistics and separate predicted-pay counts."""
+    if not postings:
+        return CompensationAnalysis()
+
+    currency = _resolve_currency(postings, target_currency)
+    advertised = [
         posting
         for posting in postings
-        if posting.salary_min is not None or posting.salary_max is not None
+        if _has_salary(posting) and not _is_predicted(posting)
     ]
-    annual = [
-        salary
+    predicted = [
+        posting
         for posting in postings
-        if (salary := annual_salary(posting, target_currency=target_currency))
-        is not None
+        if _has_salary(posting) and _is_predicted(posting)
     ]
+
+    annual: list[float] = []
+    if currency is not None:
+        annual = [
+            salary
+            for posting in advertised
+            if (salary := annual_salary(posting, target_currency=currency))
+            is not None
+        ]
 
     median, p25, p75 = _quartiles(annual)
-
-    currency = target_currency
-    if currency is None:
-        currencies = Counter(
-            posting.salary_currency
-            for posting in disclosed
-            if posting.salary_currency
-        )
-        currency = currencies.most_common(1)[0][0] if currencies else None
+    total = len(postings)
 
     return CompensationAnalysis(
         currency=currency,
-        period=SalaryPeriod.year,
+        period=SalaryPeriod.year if annual else SalaryPeriod.unknown,
         median=median,
         p25=p25,
         p75=p75,
-        disclosed_share=(len(disclosed) / len(postings)) if postings else 0.0,
+        disclosed_share=len(advertised) / total,
         sample_size=len(annual),
+        predicted_share=len(predicted) / total,
+        predicted_sample_size=len(predicted),
     )
 
 

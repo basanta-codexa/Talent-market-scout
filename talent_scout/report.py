@@ -68,16 +68,21 @@ def brief_to_markdown(
         f"{demand.recent_postings} |"
     )
     lines.append(
-        f"| Median annual salary | {_money(comp.median, comp.currency)} |"
+        f"| Median annual salary (advertised) | {_money(comp.median, comp.currency)} |"
     )
     lines.append(
-        "| Middle 50% (p25–p75) | "
+        "| Middle 50% (advertised) | "
         f"{_money(comp.p25, comp.currency)} – {_money(comp.p75, comp.currency)} |"
     )
     lines.append(
-        f"| Postings disclosing pay | {comp.disclosed_share:.0%} "
+        f"| Postings disclosing advertised pay | {comp.disclosed_share:.0%} "
         f"({comp.sample_size} usable) |"
     )
+    if comp.predicted_sample_size:
+        lines.append(
+            "| Postings with predicted pay (excluded) | "
+            f"{comp.predicted_share:.0%} ({comp.predicted_sample_size}) |"
+        )
     lines.append(f"| Skills extracted | {len(analysis.skills)} |")
     lines.append("")
 

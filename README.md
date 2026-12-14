@@ -84,7 +84,7 @@ Each run spends Adzuna quota; existing files are protected unless `--force` is p
 python -m pytest -q
 ```
 
-99 offline tests. No test needs a network call, an API key or an LLM: the model and the
+110 offline tests. No test needs a network call, an API key or an LLM: the model and the
 Adzuna client are faked at the boundaries.
 
 ## Configuration
@@ -124,16 +124,17 @@ talent_scout/
 
 scripts/generate_samples.py   # live run → JSON + Markdown
 samples/                      # two completed runs
-tests/                        # 99 offline tests
+tests/                        # 110 offline tests
 ```
 
 ## Limitations
 
 - **Truncated descriptions.** Adzuna returns a snippet of each advert, so skill counts show
   which skills are emphasised, not their true prevalence.
-- **Salary coverage is uneven.** Salaries are annualised with full-time conventions and only
-  usable disclosures are included. The clear sample had 4 usable salaries out of 50, so its
-  pay figures are directional.
+- **Salary coverage is uneven.** Salaries are annualised with full-time conventions. Only
+  advertised salaries in one known currency feed the medians; predicted salaries and
+  unknown-currency figures are excluded and reported separately. The clear sample had 4
+  usable salaries out of 50, so its pay figures are directional.
 - **Country selection is heuristic.** Common cities, states and countries are recognised;
   anything else falls back to `ADZUNA_COUNTRY`.
 - **In-memory checkpoints.** Paused runs live in process memory and are lost on restart. The

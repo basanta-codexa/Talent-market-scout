@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
 from talent_scout.analysis import (
     analyze_compensation,
     analyze_demand,
@@ -57,7 +59,7 @@ def test_annual_salary_returns_none_when_unusable():
     )
 
 
-def test_annual_salary_excludes_other_currencies():
+def test_annual_salary_excludes_other_and_unknown_currencies():
     usd = _posting(
         salary_min=100_000, salary_currency="USD", salary_period=SalaryPeriod.year
     )
@@ -67,7 +69,33 @@ def test_annual_salary_excludes_other_currencies():
     unknown = _posting(
         salary_min=100_000, salary_currency=None, salary_period=SalaryPeriod.year
     )
-    assert annual_salary(unknown, target_currency="INR") == 100_000
+    assert annual_salary(unknown, target_currency="INR") is None
+    assert annual_salary(unknown, target_currency=None) == 100_000
+
+
+def test_annual_salary_rejects_invalid_values_and_ranges():
+    assert (
+        annual_salary(
+            _posting(salary_min=float("inf"), salary_period=SalaryPeriod.year)
+        )
+        is None
+    )
+    assert (
+        annual_salary(
+            _posting(salary_min=float("nan"), salary_period=SalaryPeriod.year)
+        )
+        is None
+    )
+    assert (
+        annual_salary(
+            _posting(
+                salary_min=200_000,
+                salary_max=100_000,
+                salary_period=SalaryPeriod.year,
+            )
+        )
+        is None
+    )
 
 
 def test_compensation_quartiles_and_disclosure_share():
@@ -119,6 +147,129 @@ def test_compensation_handles_single_value():
         target_currency="INR",
     )
     assert (comp.median, comp.p25, comp.p75) == (100_000, 100_000, 100_000)
+
+
+def test_predicted_salaries_are_reported_separately():
+    postings = [
+        _posting(
+            id="1",
+            salary_min=100_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+            salary_is_predicted=False,
+        ),
+        _posting(
+            id="2",
+            salary_min=200_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+            salary_is_predicted=False,
+        ),
+        _posting(
+            id="3",
+            salary_min=900_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+            salary_is_predicted=True,
+        ),
+    ]
+    comp = analyze_compensation(postings, target_currency="INR")
+
+    assert comp.median == 150_000
+    assert comp.sample_size == 2
+    assert comp.disclosed_share == pytest.approx(2 / 3)
+    assert comp.predicted_sample_size == 1
+    assert comp.predicted_share == pytest.approx(1 / 3)
+
+
+def test_unknown_currency_is_excluded_from_known_currency_statistics():
+    postings = [
+        _posting(
+            id="1",
+            salary_min=100_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+        ),
+        _posting(
+            id="2",
+            salary_min=9_000_000,
+            salary_currency=None,
+            salary_period=SalaryPeriod.year,
+        ),
+        _posting(
+            id="3",
+            salary_min=50_000,
+            salary_currency="USD",
+            salary_period=SalaryPeriod.year,
+        ),
+    ]
+    comp = analyze_compensation(postings, target_currency="INR")
+
+    assert comp.median == 100_000
+    assert comp.sample_size == 1
+    assert comp.disclosed_share == 1.0
+
+
+def test_currency_inference_never_mixes_currencies():
+    postings = [
+        _posting(
+            id="1",
+            salary_min=100_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+        ),
+        _posting(
+            id="2",
+            salary_min=120_000,
+            salary_currency="INR",
+            salary_period=SalaryPeriod.year,
+        ),
+        _posting(
+            id="3",
+            salary_min=9_000,
+            salary_currency="USD",
+            salary_period=SalaryPeriod.year,
+        ),
+        _posting(
+            id="4",
+            salary_min=9_000_000,
+            salary_currency=None,
+            salary_period=SalaryPeriod.year,
+        ),
+    ]
+    comp = analyze_compensation(postings)
+
+    assert comp.currency == "INR"
+    assert comp.median == 110_000
+    assert comp.sample_size == 2
+
+
+def test_no_known_currency_means_no_pay_statistics():
+    comp = analyze_compensation(
+        [
+            _posting(
+                id="1",
+                salary_min=100_000,
+                salary_currency=None,
+                salary_period=SalaryPeriod.year,
+            )
+        ]
+    )
+
+    assert comp.currency is None
+    assert comp.median is None
+    assert comp.sample_size == 0
+    assert comp.predicted_sample_size == 0
+    assert comp.disclosed_share == 1.0
+    assert comp.period == SalaryPeriod.unknown
+
+
+def test_empty_sample_reports_unknown_period():
+    comp = analyze_compensation([_posting(id="1")], target_currency="INR")
+
+    assert comp.period == SalaryPeriod.unknown
+    assert comp.median is None
+    assert comp.sample_size == 0
 
 
 def test_demand_counts_recency_and_top_employers():

@@ -57,9 +57,10 @@ checkpoint thread.
   the clear sample's top skill appears in only 5 of 50 postings. The brief lowers
   confidence when evidence is thin.
 - **Compensation is directional.** Only 4 of 50 postings in the clear sample disclosed a
-  usable salary. Annualisation assumes full-time conventions (2,080 hours, 260 days),
-  ignores bonuses/equity and does not convert currencies; mismatched currencies are
-  excluded rather than mixed.
+  usable advertised salary. Annualisation assumes full-time conventions (2,080 hours, 260
+  days), ignores bonuses/equity and does not convert currencies. Predicted salaries and
+  unknown- or mismatched-currency figures are excluded from the medians and reported
+  separately rather than mixed.
 - **Country selection is heuristic.** `search_jobs` infers the Adzuna endpoint from
   location text. Common cities, states and countries work; unknown or ambiguous places
   fall back to `ADZUNA_COUNTRY` and can hit the wrong market.
@@ -80,4 +81,4 @@ from ad text, add FX conversion and fuzzy cross-publisher deduplication, and att
 IDs to each insight so every number is click-through traceable. Finally, a golden-set
 evaluation harness with schema and coverage assertions would make prompt changes safe.
 
-The repository has 99 offline tests and two live sample runs in `samples/`.
+The repository has 110 offline tests and two live sample runs in `samples/`.

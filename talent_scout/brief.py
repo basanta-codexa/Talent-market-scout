@@ -68,8 +68,10 @@ def build_facts(role: str, location: str, analysis: MarketAnalysis) -> str:
             f"Salary period: {comp.period.value}",
             f"Median annual salary: {_fmt(comp.median)}",
             f"Middle 50% (p25-p75): {_fmt(comp.p25)} - {_fmt(comp.p75)}",
-            f"Share of postings disclosing pay: {comp.disclosed_share:.0%}",
+            f"Share of postings disclosing advertised pay: {comp.disclosed_share:.0%}",
             f"Salary sample size: {comp.sample_size}",
+            f"Predicted-pay postings (excluded from pay statistics): "
+            f"{comp.predicted_sample_size}",
             f"Top skills (postings mentioning): {skills}",
             f"Batches analysed: {analysis.batch_count}",
         ]
@@ -89,6 +91,11 @@ def build_assumptions(
     else:
         notes.append(
             f"Salaries are annualised and reported in {comp.currency or 'the reported currency'}."
+        )
+    if comp.predicted_sample_size:
+        notes.append(
+            f"{comp.predicted_sample_size} posting(s) quoted predicted rather than "
+            "advertised pay; they are excluded from the salary statistics."
         )
     if postings_count < target:
         notes.append(

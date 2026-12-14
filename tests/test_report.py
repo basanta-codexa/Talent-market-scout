@@ -113,8 +113,9 @@ def test_markdown_has_all_sections():
 def test_markdown_formats_numbers_and_evidence():
     text = _markdown()
 
-    assert "| Median annual salary | INR 1,000,000 |" in text
-    assert "INR 800,000 – INR 1,300,000" in text
+    assert "| Median annual salary (advertised) | INR 1,000,000 |" in text
+    assert "| Middle 50% (advertised) | INR 800,000 – INR 1,300,000 |" in text
+    assert "| Postings disclosing advertised pay | 25% (3 usable) |" in text
     assert "| SQL | 9 |" in text
     assert "**[high]** SQL dominates. *(9 posting(s))*" in text
     assert "**Competitive** — Many employers are hiring." in text
@@ -143,4 +144,25 @@ def test_markdown_handles_missing_salary():
     )
     text = _markdown(analysis=analysis)
 
-    assert "| Median annual salary | n/a |" in text
+    assert "| Median annual salary (advertised) | n/a |" in text
+
+
+def test_markdown_reports_predicted_pay_separately():
+    analysis = _analysis().model_copy(
+        update={
+            "compensation": CompensationAnalysis(
+                currency="INR",
+                period=SalaryPeriod.year,
+                median=1_000_000,
+                p25=800_000,
+                p75=1_300_000,
+                disclosed_share=0.25,
+                sample_size=3,
+                predicted_share=0.5,
+                predicted_sample_size=6,
+            )
+        }
+    )
+    text = _markdown(analysis=analysis)
+
+    assert "| Postings with predicted pay (excluded) | 50% (6) |" in text

@@ -125,6 +125,27 @@ def _parse_created(value: Any) -> str | None:
         return None
 
 
+def _parse_predicted(value: Any) -> bool | None:
+    """Normalise Adzuna's ``salary_is_predicted`` flag to a bool.
+
+    Adzuna sends ``"1"``/``"0"`` strings, but booleans and numbers are accepted
+    too so tests and older payloads behave the same way. ``None`` means the
+    source did not say; callers treat that as an advertised salary.
+    """
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    text = str(value).strip().lower()
+    if text in {"1", "true", "yes"}:
+        return True
+    if text in {"0", "false", "no"}:
+        return False
+    return None
+
+
 def _normalize(raw: dict, country: str) -> dict:
     """Map one raw Adzuna result onto our ``Posting`` fields."""
     salary_min = raw.get("salary_min")
@@ -141,6 +162,9 @@ def _normalize(raw: dict, country: str) -> dict:
         "salary_currency": CURRENCY_BY_COUNTRY.get(country.lower()),
         # Adzuna salaries are annualised unless stated otherwise.
         "salary_period": "year" if has_salary else "unknown",
+        "salary_is_predicted": (
+            _parse_predicted(raw.get("salary_is_predicted")) if has_salary else None
+        ),
         "created": _parse_created(raw.get("created")),
         "url": raw.get("redirect_url"),
         "source": "adzuna",
