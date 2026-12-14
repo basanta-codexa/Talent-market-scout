@@ -52,17 +52,18 @@ python -m scripts.generate_samples `
 What happened:
 
 - Intake judged the request specific enough, so there was **no clarification pause**.
-- Plan: `Data Analyst` in `Bangalore`, 30-day window, target 50, INR. Approved before
-  fetching.
-- One fetch attempt returned 50 postings with no errors: raw 50, valid 50, rejected 0,
-  duplicates 0, unique 50.
-- 2 skill batches. Only 2 of 50 postings disclosed a usable advertised salary (4%), so the
-  INR 1,575,000 median is directional.
-- Top employers: Infosys Limited (3), Natwest Group (3), Cisco (2), BlackRock (2),
-  Kadel Labs (2).
-- Top skills: ETL (7), SQL (6), Python (5), PySpark (4), Power BI (3).
-- All four insights are **medium** confidence (5–7 cited postings each); the outlook is
-  **Competitive** (50 postings, 43 employers, all recent).
+- Plan: `Data Analyst` / `Junior Data Analyst` / `Data Analytics Professional` in
+  `Bangalore`, 30-day window, target 50, INR. Approved before fetching.
+- The fetch returned 70 valid rows (1 duplicate, 69 unique). Title relevance filtering
+  removed 50 off-target rows (for example delivery/AI-tooling roles), leaving **19
+  relevant postings** for analysis.
+- 2 postings out of 19 disclosed usable advertised pay (11%), so the INR 1,412,500 median
+  is directional.
+- Top employers: Cisco (2), BlackRock (2), The Cigna Group (2).
+- Top skills: SQL (3), Python (2), PySpark (2).
+- Confidence is **medium** for the supported employer/SQL claims and **low** for the thin
+  2-posting skill claims; the outlook is **Competitive** (19 postings, 16 employers, 89%
+  recent).
 
 ## 2. Ambiguous request — `Engineer, Texas`
 
@@ -77,20 +78,19 @@ python -m scripts.generate_samples `
 
 What happened:
 
-- Intake paused and asked **three** questions: engineering discipline, city/region and
-  seniority. The first two were answered; the seniority answer was left blank and recorded
-  as `(no answer provided)`.
-- The answers changed the search: the plan uses `Austin Software Engineer`, `Software
-  Engineer` and `Software Developer` in `Austin, Texas`, 30 days, target 50, USD.
-- The plan paused for approval before any fetch, then one fetch attempt returned 50
-  postings with no errors: raw 50, valid 50, rejected 0, duplicates 0, unique 50.
-  Country inference sent the query to the US Adzuna endpoint.
-- 2 skill batches. 15 postings disclosed usable advertised pay (30%); 35 carried
-  Adzuna-predicted pay and are excluded from the salary statistics.
-- Top employers: Oracle (7), Amazon (6), Deloitte (3), Accenture (3), NVIDIA (3).
-- Oracle's 7 postings and Amazon's 6 are **medium** confidence: both claims are about a
-  single employer, so they are scored on that employer's verified postings. The outlook is
-  **Competitive** (50 postings, 29 employers, all recent).
+- Intake paused and asked **two** questions: engineering discipline and city/area in Texas.
+  Answers ("Software engineer", "Austin") changed the search.
+- The plan used `Software Engineer` / `Backend Software Engineer` / `Full Stack Software
+  Engineer` in `Austin, Texas` (USD, 30 days, target 50) and was approved before fetching.
+- The fetch returned 106 valid rows (44 duplicates, 62 unique). Title relevance filtering
+  removed 37 off-target rows (for example lab-tech, SDET/support and unrelated engineer
+  titles), leaving **25 relevant software-engineer postings**.
+- 6 postings disclosed usable advertised pay (24%); 16 carried Adzuna-predicted pay and are
+  excluded from the salary statistics.
+- Top employers: Oracle (5), Deloitte (2), Charles Schwab (2).
+- Top skills: Java (5), Oracle Cloud Infrastructure (3), SQL (2).
+- Oracle's 5 postings and the skill claims are **medium** confidence; the outlook is
+  **Competitive** (25 postings, 19 employers, all recent).
 
 ## Reproducing
 

@@ -200,3 +200,37 @@ def test_fetch_surfaces_model_search_errors_and_falls_back(monkeypatch):
 
     assert any("tool exploded" in error for error in out["errors"])
     assert [p.id for p in out["postings"]] == ["1"]  # deterministic fallback
+
+
+def test_fetch_filters_off_target_titles_and_records_audit(monkeypatch):
+    monkeypatch.setattr(
+        nodes,
+        "search_jobs",
+        FakeTool(
+            {
+                "default": [
+                    _row(1, title="Software Engineer"),
+                    _row(2, title="Building Automation Systems Engineer"),
+                    _row(3, title="Tax Credit Property Manager"),
+                    _row(4, title="Backend Developer"),
+                ]
+            }
+        ),
+    )
+    plan = _plan(
+        target=10,
+        variants=["Software Engineer", "Software Developer", "Engineer"],
+    )
+    plan = plan.model_copy(update={"location": "Austin, Texas"})
+
+    out = nodes.fetch({"search_plan": plan})
+
+    assert [p.id for p in out["postings"]] == ["1", "4"]
+    stats = out["fetch_stats"]
+    assert stats.raw_results == 4
+    assert stats.valid_postings == 4
+    assert stats.unique_postings == 4
+    assert stats.irrelevant_postings == 2
+    assert stats.relevant_postings == 2
+    assert "Building Automation Systems Engineer" in stats.off_target_titles
+    assert "Tax Credit Property Manager" in stats.off_target_titles

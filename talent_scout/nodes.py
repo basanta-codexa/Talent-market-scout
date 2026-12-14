@@ -27,6 +27,7 @@ from talent_scout.models import (
     SearchPlan,
 )
 from talent_scout.planning import build_plan, fallback_plan
+from talent_scout.relevance import build_relevance_target, is_relevant
 from talent_scout.settings import get_settings
 from talent_scout.search_agent import collect_postings
 from talent_scout.skills import extract_skills
@@ -35,6 +36,9 @@ from talent_scout.tools.jobs_api import search_jobs
 
 # The assessment allows broadening the search "at most twice" after the first fetch.
 MAX_RETRIES = 2
+
+# Keep the audit readable; the counts carry the full story.
+MAX_OFF_TARGET_TITLES = 8
 
 
 # --------------------------------------------------------------------------- #
@@ -280,7 +284,6 @@ def _search_postings(
         if remaining <= 0:
             break
 
-    stats.unique_postings = len(collected)
     return list(collected.values()), errors, stats
 
 
@@ -303,12 +306,19 @@ def _stub_postings(plan_: SearchPlan, attempt: int) -> list[Posting]:
 
 
 def _add_stats(first: FetchStats, second: FetchStats) -> FetchStats:
-    """Add the counters from two fetch stages; the caller sets unique_postings."""
+    """Add counters from two fetch stages; callers set final unique/relevant totals."""
+    off_target = (first.off_target_titles + second.off_target_titles)[
+        :MAX_OFF_TARGET_TITLES
+    ]
     return FetchStats(
         raw_results=first.raw_results + second.raw_results,
         valid_postings=first.valid_postings + second.valid_postings,
         rejected_postings=first.rejected_postings + second.rejected_postings,
         duplicates_removed=first.duplicates_removed + second.duplicates_removed,
+        unique_postings=first.unique_postings + second.unique_postings,
+        irrelevant_postings=first.irrelevant_postings + second.irrelevant_postings,
+        relevant_postings=first.relevant_postings + second.relevant_postings,
+        off_target_titles=off_target,
     )
 
 
@@ -321,6 +331,12 @@ def fetch(state: AgentState) -> dict:
     errors = list(state.get("errors") or [])
     cumulative = state.get("fetch_stats") or FetchStats()
     attempt_stats = FetchStats()
+    role = plan_.title_variants[0] if plan_.title_variants else state["request"].role
+    relevance_target = build_relevance_target(
+        role=role,
+        title_variants=plan_.title_variants,
+        location=plan_.location,
+    )
 
     if get_settings().adzuna_configured:
         new_postings: list[Posting] = []
@@ -348,12 +364,18 @@ def fetch(state: AgentState) -> dict:
         attempt_stats = FetchStats(
             raw_results=len(new_postings),
             valid_postings=len(new_postings),
-            unique_postings=len(new_postings),
         )
         errors.append(
             "Adzuna is not configured; used synthetic postings. "
             "Set ADZUNA_APP_ID and ADZUNA_APP_KEY in .env for real data."
         )
+
+    # The fetch loop below is the single source of truth for unique/relevant/
+    # irrelevant totals because it also applies relevance filtering.
+    attempt_stats.unique_postings = 0
+    attempt_stats.irrelevant_postings = 0
+    attempt_stats.relevant_postings = 0
+    attempt_stats.off_target_titles = []
 
     for posting in new_postings:
         if posting.id in sightings:
@@ -361,10 +383,22 @@ def fetch(state: AgentState) -> dict:
             sightings[posting.id] += 1
             continue  # seen in an earlier query, page or attempt
         sightings[posting.id] = 1
+        attempt_stats.unique_postings += 1
+        if not is_relevant(posting, relevance_target):
+            attempt_stats.irrelevant_postings += 1
+            if len(attempt_stats.off_target_titles) < MAX_OFF_TARGET_TITLES:
+                attempt_stats.off_target_titles.append(posting.title)
+            continue
+        attempt_stats.relevant_postings += 1
         postings.append(posting)
 
     stats = _add_stats(cumulative, attempt_stats)
-    stats.unique_postings = len(postings)
+    # Cumulative totals reflect what survived into the analysed set.
+    stats.unique_postings = cumulative.unique_postings + attempt_stats.unique_postings
+    stats.relevant_postings = len(postings)
+    stats.irrelevant_postings = (
+        cumulative.irrelevant_postings + attempt_stats.irrelevant_postings
+    )
 
     return {
         "postings": postings,
@@ -372,7 +406,9 @@ def fetch(state: AgentState) -> dict:
         "fetch_stats": stats,
         "fetch_attempts": attempt + 1,
         "errors": errors,
-        "status": f"fetched attempt {attempt + 1} ({len(postings)} postings)",
+        "status": (
+            f"fetched attempt {attempt + 1} ({len(postings)} relevant postings)"
+        ),
     }
 
 

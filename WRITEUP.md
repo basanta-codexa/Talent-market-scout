@@ -1,13 +1,13 @@
-# Talent Market Scout — Write-up
+﻿# Talent Market Scout â€” Write-up
 
 ## Architecture
 
 The agent is an explicit LangGraph `StateGraph` with seven nodes:
 
 ```
-START → intake ─┬─ clarify ─┐
-                └─ plan ────┴→ approve_plan → fetch ─┬─ fetch (broaden, max 2)
-                                                      └─ analyze → brief → END
+START â†’ intake â”€â”¬â”€ clarify â”€â”
+                â””â”€ plan â”€â”€â”€â”€â”´â†’ approve_plan â†’ fetch â”€â”¬â”€ fetch (broaden, max 2)
+                                                      â””â”€ analyze â†’ brief â†’ END
 ```
 
 `AgentState` is a `TypedDict` of Pydantic models: `request`, `clarifications`,
@@ -32,7 +32,7 @@ IDs from that register; invented IDs are dropped and replaced with real postings
 
 Confidence is not a model output. Each insight's citations are validated, topped up with
 statement-relevant postings from the register, and scored in code: fewer than 3 postings, or
-a market-wide claim supported by a single employer, is **low**; 3–9 across at least two
+a market-wide claim supported by a single employer, is **low**; 3â€“9 across at least two
 employers is **medium**; and 10 or more across at least two employers is **high**. A claim
 that is explicitly about one employer is scored on that employer's postings instead. The
 hiring outlook is derived the same way: fewer than 5 postings or under 30% recent is
@@ -44,7 +44,7 @@ cannot exhaust the limited Adzuna quota.
 
 ## Human-in-the-loop
 
-`intake` asks the model whether the request is specific enough and, if not, for 1–3
+`intake` asks the model whether the request is specific enough and, if not, for 1â€“3
 targeted questions. `clarify` calls `interrupt({...})`, which suspends the graph. A
 `MemorySaver` checkpointer pins the paused run to its `thread_id`; the demo resumes it with
 `Command(resume=answers)`, and the same node continues from where it stopped. Answers are
@@ -67,14 +67,18 @@ checkpoint thread.
 ## Failure modes
 
 - **Skills are undercounted.** Adzuna's search endpoint returns truncated descriptions, so
-  many postings expose no usable skill text. Counts show emphasis, not true prevalence;
-  the clear sample's top skill appears in only 7 of 50 postings. The brief lowers
-  confidence when evidence is thin.
-- **Compensation is directional.** Only 2 of 50 postings in the clear sample disclosed a
-  usable advertised salary, so the median rests on a very small sample. Annualisation
-  assumes full-time conventions (2,080 hours, 260 days), ignores bonuses/equity and does not
-  convert currencies. Predicted salaries and unknown- or mismatched-currency figures are
-  excluded from the medians and reported separately rather than mixed.
+  many postings expose no usable skill text. Counts show emphasis, not true prevalence. The
+  brief lowers confidence when evidence is thin.
+- **Compensation is directional.** Only 2 of 19 relevant postings in the clear sample
+  disclosed a usable advertised salary, so the median rests on a very small sample.
+  Annualisation assumes full-time conventions (2,080 hours, 260 days), ignores
+  bonuses/equity and does not convert currencies. Predicted salaries and unknown- or
+  mismatched-currency figures are excluded from the medians and reported separately rather
+  than mixed.
+- **Relevance filtering is deterministic, not perfect.** A title-based rule removes obvious
+  off-target postings (the Texas run dropped 37 of 62 unique rows), but ambiguous titles can
+  still slip through or be dropped. The fetch audit records the removed count and sample
+  titles.
 - **Country selection is heuristic.** `search_jobs` infers the Adzuna endpoint from
   location text. Common cities, states and countries work; unknown or ambiguous places
   fall back to `ADZUNA_COUNTRY` and can hit the wrong market.
@@ -96,4 +100,4 @@ from ad text, add FX conversion, fuzzy cross-publisher deduplication, and releva
 so broad titles such as "Engineer" do not pull in unrelated adverts. Finally, a golden-set
 evaluation harness with schema and coverage assertions would make prompt changes safe.
 
-The repository has 150 offline tests and two live sample runs in `samples/`.
+The repository has 159 offline tests and two live sample runs in `samples/`.

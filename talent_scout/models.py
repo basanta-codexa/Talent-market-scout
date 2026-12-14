@@ -113,7 +113,17 @@ class FetchStats(BaseModel):
     valid_postings: int = Field(0, ge=0, description="Rows that parsed as a Posting.")
     rejected_postings: int = Field(0, ge=0, description="Rows that failed validation.")
     duplicates_removed: int = Field(0, ge=0, description="Valid rows dropped as duplicates.")
-    unique_postings: int = Field(0, ge=0, description="Final deduplicated posting count.")
+    unique_postings: int = Field(0, ge=0, description="Deduplicated posting count.")
+    irrelevant_postings: int = Field(
+        0, ge=0, description="Unique postings dropped as off-target."
+    )
+    relevant_postings: int = Field(
+        0, ge=0, description="Unique postings that passed relevance filtering."
+    )
+    off_target_titles: list[str] = Field(
+        default_factory=list,
+        description="A few removed titles, kept for the fetch audit.",
+    )
 
 
 class PostingEvidence(BaseModel):

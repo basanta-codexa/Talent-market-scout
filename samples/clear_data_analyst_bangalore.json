@@ -13,7 +13,8 @@
   "search_plan": {
     "title_variants": [
       "Data Analyst",
-      "Junior Data Analyst"
+      "Junior Data Analyst",
+      "Data Analytics Professional"
     ],
     "location": "Bangalore",
     "days_back": 30,
@@ -23,28 +24,10 @@
   "plan_approved": true,
   "analysis": {
     "demand": {
-      "total_postings": 50,
-      "recent_postings": 50,
-      "distinct_employers": 43,
+      "total_postings": 19,
+      "recent_postings": 17,
+      "distinct_employers": 16,
       "top_employers": [
-        {
-          "employer": "Infosys Limited",
-          "count": 3,
-          "posting_ids": [
-            "6002068587",
-            "6000607373",
-            "5996916470"
-          ]
-        },
-        {
-          "employer": "Natwest Group",
-          "count": 3,
-          "posting_ids": [
-            "5999909269",
-            "5998142741",
-            "5996267859"
-          ]
-        },
         {
           "employer": "Cisco",
           "count": 2,
@@ -62,132 +45,81 @@
           ]
         },
         {
-          "employer": "Kadel Labs",
+          "employer": "The Cigna Group",
           "count": 2,
           "posting_ids": [
-            "5999006242",
-            "5996474932"
+            "5985833675",
+            "5923970578"
+          ]
+        },
+        {
+          "employer": "Target",
+          "count": 1,
+          "posting_ids": [
+            "6002220974"
+          ]
+        },
+        {
+          "employer": "Future Standard",
+          "count": 1,
+          "posting_ids": [
+            "6001429083"
           ]
         }
       ],
       "posting_ids": [
-        "6002736586",
-        "6002221089",
         "6002220974",
         "6002218969",
-        "6002218516",
-        "6002068587",
-        "6002068519",
         "6001461608",
-        "6001451866",
-        "6001450010",
-        "6001449747",
-        "6001443804",
         "6001429083",
-        "6000817528",
         "6000814523",
         "6000805333",
         "6000805227",
         "6000804540",
-        "6000798398",
-        "6000792623",
-        "6000607373",
-        "5999963941",
-        "5999938052",
-        "5999909269",
-        "5999632139",
         "5999171090",
-        "5999169974",
-        "5999006242",
-        "5998965560",
-        "5998843087",
-        "5998142741",
-        "5998138358",
-        "5998125029",
-        "5998119922",
         "5998119869",
-        "5998080541",
         "5997996462",
-        "5997830362",
-        "5997133004",
-        "5997131709",
         "5996926719",
-        "5996916470",
-        "5996916287",
         "5996767200",
-        "5996474932",
-        "5996474925",
         "5996267978",
-        "5996267859",
-        "5996267281",
-        "5996255177"
+        "5996255177",
+        "5930114568",
+        "5985833675",
+        "5971231256",
+        "5923970578"
       ],
       "recent_posting_ids": [
-        "6002736586",
-        "6002221089",
         "6002220974",
         "6002218969",
-        "6002218516",
-        "6002068587",
-        "6002068519",
         "6001461608",
-        "6001451866",
-        "6001450010",
-        "6001449747",
-        "6001443804",
         "6001429083",
-        "6000817528",
         "6000814523",
         "6000805333",
         "6000805227",
         "6000804540",
-        "6000798398",
-        "6000792623",
-        "6000607373",
-        "5999963941",
-        "5999938052",
-        "5999909269",
-        "5999632139",
         "5999171090",
-        "5999169974",
-        "5999006242",
-        "5998965560",
-        "5998843087",
-        "5998142741",
-        "5998138358",
-        "5998125029",
-        "5998119922",
         "5998119869",
-        "5998080541",
         "5997996462",
-        "5997830362",
-        "5997133004",
-        "5997131709",
         "5996926719",
-        "5996916470",
-        "5996916287",
         "5996767200",
-        "5996474932",
-        "5996474925",
         "5996267978",
-        "5996267859",
-        "5996267281",
-        "5996255177"
+        "5996255177",
+        "5985833675",
+        "5971231256"
       ]
     },
     "compensation": {
       "currency": "INR",
       "period": "year",
-      "median": 1575000.0,
-      "p25": 1512500.0,
-      "p75": 1637500.0,
-      "disclosed_share": 0.04,
-      "sample_size": 2,
+      "median": 1450000.0,
+      "p25": 1450000.0,
+      "p75": 1450000.0,
+      "disclosed_share": 0.05263157894736842,
+      "sample_size": 1,
       "predicted_share": 0.0,
       "predicted_sample_size": 0,
       "posting_ids": [
-        "5997996462",
-        "5996474932"
+        "5997996462"
       ],
       "salary_observations": [
         {
@@ -195,99 +127,33 @@
           "annual_salary": 1450000.0,
           "currency": "INR",
           "period": "year"
-        },
-        {
-          "posting_id": "5996474932",
-          "annual_salary": 1700000.0,
-          "currency": "INR",
-          "period": "year"
         }
       ]
     },
     "skills": [
       {
-        "skill": "ETL",
-        "count": 7,
-        "posting_ids": [
-          "6002068587",
-          "6000607373",
-          "5999909269",
-          "5998142741",
-          "5998125029",
-          "5996916470",
-          "5996267859"
-        ]
-      },
-      {
         "skill": "SQL",
-        "count": 6,
+        "count": 3,
         "posting_ids": [
-          "6002068587",
-          "6001451866",
           "6000805227",
-          "5998125029",
           "5998119869",
           "5996767200"
         ]
       },
       {
         "skill": "Python",
-        "count": 5,
-        "posting_ids": [
-          "6000805227",
-          "5998119869",
-          "5997131709",
-          "5996916470",
-          "5996474925"
-        ]
-      },
-      {
-        "skill": "PySpark",
-        "count": 4,
-        "posting_ids": [
-          "6001451866",
-          "6000805227",
-          "5998119869",
-          "5996916470"
-        ]
-      },
-      {
-        "skill": "Power BI",
-        "count": 3,
-        "posting_ids": [
-          "5998138358",
-          "5998125029",
-          "5996767200"
-        ]
-      },
-      {
-        "skill": "AWS",
         "count": 2,
         "posting_ids": [
-          "6000607373",
+          "6000805227",
           "5998119869"
         ]
       },
       {
-        "skill": "Databricks",
+        "skill": "PySpark",
         "count": 2,
         "posting_ids": [
-          "5996916470",
-          "5996474925"
-        ]
-      },
-      {
-        "skill": "Oracle Cloud Infrastructure",
-        "count": 1,
-        "posting_ids": [
-          "6001451866"
-        ]
-      },
-      {
-        "skill": "Apache Iceberg",
-        "count": 1,
-        "posting_ids": [
-          "6001451866"
+          "6000805227",
+          "5998119869"
         ]
       },
       {
@@ -305,31 +171,10 @@
         ]
       },
       {
-        "skill": "Reltio",
+        "skill": "AWS",
         "count": 1,
         "posting_ids": [
-          "6000798398"
-        ]
-      },
-      {
-        "skill": "Quantexa",
-        "count": 1,
-        "posting_ids": [
-          "5999909269"
-        ]
-      },
-      {
-        "skill": "Denodo",
-        "count": 1,
-        "posting_ids": [
-          "5998965560"
-        ]
-      },
-      {
-        "skill": "Excel",
-        "count": 1,
-        "posting_ids": [
-          "5998138358"
+          "5998119869"
         ]
       },
       {
@@ -340,59 +185,10 @@
         ]
       },
       {
-        "skill": "Microsoft SQL Server",
+        "skill": "Power BI",
         "count": 1,
         "posting_ids": [
-          "5997131709"
-        ]
-      },
-      {
-        "skill": "Azure Databricks",
-        "count": 1,
-        "posting_ids": [
-          "5997131709"
-        ]
-      },
-      {
-        "skill": "Azure Data Factory",
-        "count": 1,
-        "posting_ids": [
-          "5997131709"
-        ]
-      },
-      {
-        "skill": "Azure",
-        "count": 1,
-        "posting_ids": [
-          "5996916470"
-        ]
-      },
-      {
-        "skill": "AI",
-        "count": 1,
-        "posting_ids": [
-          "5996916287"
-        ]
-      },
-      {
-        "skill": "Apache Spark",
-        "count": 1,
-        "posting_ids": [
-          "5996474925"
-        ]
-      },
-      {
-        "skill": "Snowflake",
-        "count": 1,
-        "posting_ids": [
-          "5996474925"
-        ]
-      },
-      {
-        "skill": "dbt",
-        "count": 1,
-        "posting_ids": [
-          "5996474925"
+          "5996767200"
         ]
       },
       {
@@ -403,129 +199,79 @@
         ]
       }
     ],
-    "postings_analyzed": 50,
-    "batch_count": 2
+    "postings_analyzed": 19,
+    "batch_count": 1
   },
   "brief": {
-    "summary": "Analysis of 50 Data Analyst postings in Bangalore reveals top employing companies such as Infosys Limited and Natwest Group, with ETL, SQL, and Python being the most in-demand skills.",
+    "summary": "Analysis of 19 Data Analyst postings in Bangalore shows active hiring across 16 distinct employers, led by Cisco, BlackRock, and The Cigna Group with 2 postings each.",
     "insights": [
       {
-        "statement": "Infosys Limited and Natwest Group are among the top employers, each accounting for 3 postings.",
+        "statement": "Top employers include Cisco, BlackRock, and The Cigna Group, each with 2 postings.",
         "confidence": "medium",
         "supporting_postings": 6,
         "evidence_ids": [
-          "6002068587",
-          "6000607373",
-          "5996916470",
-          "5999909269",
-          "5998142741",
-          "5996267859"
+          "6002218969",
+          "6001461608",
+          "5999171090",
+          "5996267978",
+          "5985833675",
+          "5923970578"
         ]
       },
       {
-        "statement": "ETL is the most mentioned skill, appearing in 7 postings.",
+        "statement": "SQL is the most mentioned skill, appearing in 3 postings.",
         "confidence": "medium",
-        "supporting_postings": 7,
+        "supporting_postings": 3,
         "evidence_ids": [
-          "6002068587",
-          "6000607373",
-          "5999909269",
-          "5998142741",
-          "5998125029",
-          "5996916470",
-          "5996267859"
-        ]
-      },
-      {
-        "statement": "SQL is featured as a required skill in 6 postings.",
-        "confidence": "medium",
-        "supporting_postings": 6,
-        "evidence_ids": [
-          "6002068587",
-          "6001451866",
           "6000805227",
-          "5998125029",
           "5998119869",
           "5996767200"
         ]
       },
       {
-        "statement": "Python is requested across 5 postings.",
-        "confidence": "medium",
-        "supporting_postings": 5,
+        "statement": "Python and PySpark are each mentioned in 2 postings.",
+        "confidence": "low",
+        "supporting_postings": 2,
         "evidence_ids": [
           "6000805227",
-          "5998119869",
-          "5997131709",
-          "5996916470",
-          "5996474925"
+          "5998119869"
         ]
       }
     ],
     "recommendations": {
       "suggested_title": "Data Analyst",
-      "salary_band": "INR 1,512,500 - 1,637,500",
+      "salary_band": "1,450,000 - 1,450,000 INR per year",
       "top_skills": [
-        "ETL",
         "SQL",
         "Python",
-        "PySpark",
-        "Power BI"
+        "PySpark"
       ]
     },
     "hiring_outlook": "Competitive",
-    "outlook_reason": "50 postings from 43 named employers, with 100% published recently, indicate an active market.",
+    "outlook_reason": "19 postings from 16 named employers, with 89% published recently, indicate an active market.",
     "outlook_evidence_ids": [
-      "6002736586",
-      "6002221089",
       "6002220974",
       "6002218969",
-      "6002218516",
-      "6002068587",
-      "6002068519",
-      "6001461608"
+      "6001461608",
+      "6001429083",
+      "6000814523",
+      "6000805333",
+      "6000805227",
+      "6000804540"
     ],
     "run_notes": {
       "questions_asked": [],
       "answers_given": [],
-      "postings_analyzed": 50,
+      "postings_analyzed": 19,
       "assumptions": [
         "Skills are counted once per posting; spelling variants are merged.",
         "Salaries are annualised and reported in INR.",
-        "Postings were analysed in 2 batches.",
+        "Only 19 postings were found (target 50); findings are directional.",
         "The search plan was reviewed and approved before fetching."
       ]
     }
   },
   "evidence": [
-    {
-      "posting_id": "6002736586",
-      "title": "AI and Machine Learning Engineer",
-      "employer": "Hewlett Packard Enterprise",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-13",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6002736586",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6002221089",
-      "title": "Data Specialist III",
-      "employer": "ThermoFisher Scientific",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-13",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6002221089",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
     {
       "posting_id": "6002220974",
       "title": "Data Analyst",
@@ -555,48 +301,6 @@
       "salary_is_predicted": null
     },
     {
-      "posting_id": "6002218516",
-      "title": "Sr PMT - AI Tools, International Seller Services",
-      "employer": "Amazon",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-13",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6002218516",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6002068587",
-      "title": "IT Delivery",
-      "employer": "Infosys Limited",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-13",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6002068587",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6002068519",
-      "title": "Group Lead Takeda",
-      "employer": "ascendion",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-13",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6002068519",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
       "posting_id": "6001461608",
       "title": "Data Analyst",
       "employer": "Cisco",
@@ -611,62 +315,6 @@
       "salary_is_predicted": null
     },
     {
-      "posting_id": "6001451866",
-      "title": "Senior Application Solution Developer",
-      "employer": "Oracle",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6001451866",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6001450010",
-      "title": "Associate, FP&A",
-      "employer": "Revantage",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6001450010",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6001449747",
-      "title": "Sr. Specialist, Data & AI Forward Deployed Engineer",
-      "employer": "ADTM Adenza Technology de Mexico S de RL de CV",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6001449747",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6001443804",
-      "title": "Senior Product Analyst",
-      "employer": "Olyv",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6001443804",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
       "posting_id": "6001429083",
       "title": "Senior Analyst/Associate - Data Analyst",
       "employer": "Future Standard",
@@ -674,20 +322,6 @@
       "published_date": "2026-12-12",
       "source": "adzuna",
       "url": "https://www.adzuna.in/details/6001429083",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6000817528",
-      "title": "Market Analyst",
-      "employer": "Veralto",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6000817528",
       "salary_min": null,
       "salary_max": null,
       "salary_currency": "INR",
@@ -751,104 +385,6 @@
       "salary_is_predicted": null
     },
     {
-      "posting_id": "6000798398",
-      "title": "Software Engineer - Reltio Customer Master",
-      "employer": "GE HealthCare",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6000798398",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6000792623",
-      "title": "Senior Data Scientist",
-      "employer": "ADM",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6000792623",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "6000607373",
-      "title": "AWS Data Engineer",
-      "employer": "Infosys Limited",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-12",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/6000607373",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5999963941",
-      "title": "Data Governance Lead - Workforce Intelligence (HR)",
-      "employer": "Novo Nordisk",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5999963941",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5999938052",
-      "title": "Senior Finance Operations Specialist",
-      "employer": "CSC",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5999938052",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5999909269",
-      "title": "Quantexa Data Engineer, AVP",
-      "employer": "Natwest Group",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5999909269",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5999632139",
-      "title": "Sr PMT - AI Tools, International Seller Services",
-      "employer": "ASSPL - Karnataka",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5999632139",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
       "posting_id": "5999171090",
       "title": "Analyst, Data Management",
       "employer": "BlackRock",
@@ -856,118 +392,6 @@
       "published_date": "2026-12-11",
       "source": "adzuna",
       "url": "https://www.adzuna.in/details/5999171090",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5999169974",
-      "title": "Senior Manager Software Engineering",
-      "employer": "Epsilon",
-      "location": "Ramakrishna Hegde Nagar, Bangalore",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5999169974",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5999006242",
-      "title": "Data Modeller",
-      "employer": "Kadel Labs",
-      "location": "Richmond Town, Bangalore",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5999006242",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5998965560",
-      "title": "Denodo Sr Developer",
-      "employer": "People Prime Worldwide Private Limited",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998965560",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5998843087",
-      "title": "Lead Data Scientist",
-      "employer": "Tazapay",
-      "location": "Adugodi, Bangalore",
-      "published_date": "2026-12-11",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998843087",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5998142741",
-      "title": "Data Engineer, AVP",
-      "employer": "Natwest Group",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998142741",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5998138358",
-      "title": "AML/KYC Management Information (MI) & Reporting - Senior Associate",
-      "employer": "State Street",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998138358",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5998125029",
-      "title": "DE&A - Core - Advanced Data Engineering - Data Testing",
-      "employer": "Zensar Technologies",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998125029",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5998119922",
-      "title": "IND_Senior_Analyst BA_Digital Category Experience",
-      "employer": "Lowe's Home Centers",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998119922",
       "salary_min": null,
       "salary_max": null,
       "salary_currency": "INR",
@@ -989,20 +413,6 @@
       "salary_is_predicted": null
     },
     {
-      "posting_id": "5998080541",
-      "title": "Product Manager – Ads Data Platform",
-      "employer": "InMobi",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5998080541",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
       "posting_id": "5997996462",
       "title": "Senior Data Analyst",
       "employer": "Scripbox",
@@ -1017,48 +427,6 @@
       "salary_is_predicted": false
     },
     {
-      "posting_id": "5997830362",
-      "title": "Business and Growth Analyst",
-      "employer": "Apna",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5997830362",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5997133004",
-      "title": "Director, Analytics",
-      "employer": "MongoDB",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5997133004",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5997131709",
-      "title": "Sr. Designer",
-      "employer": "Cognizant",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5997131709",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
       "posting_id": "5996926719",
       "title": "Lead, Digital Governance and IT Data Analyst",
       "employer": "Schneider Electric",
@@ -1066,34 +434,6 @@
       "published_date": "2026-12-10",
       "source": "adzuna",
       "url": "https://www.adzuna.in/details/5996926719",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5996916470",
-      "title": "Azure, databricks, Pyspark, Python",
-      "employer": "Infosys Limited",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5996916470",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5996916287",
-      "title": "Process Analyst Human Resource Operations - EDM",
-      "employer": "IBM",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5996916287",
       "salary_min": null,
       "salary_max": null,
       "salary_currency": "INR",
@@ -1115,34 +455,6 @@
       "salary_is_predicted": null
     },
     {
-      "posting_id": "5996474932",
-      "title": "Data Modeller",
-      "employer": "Kadel Labs",
-      "location": "Richmond Town, Bangalore",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5996474932",
-      "salary_min": 1600000.0,
-      "salary_max": 1800000.0,
-      "salary_currency": "INR",
-      "salary_period": "year",
-      "salary_is_predicted": false
-    },
-    {
-      "posting_id": "5996474925",
-      "title": "Data Engineer",
-      "employer": "Evnek Technologies Pvt Ltd",
-      "location": "Immedihalli, Bangalore",
-      "published_date": "2026-12-10",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5996474925",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
       "posting_id": "5996267978",
       "title": "Analyst, Data Management",
       "employer": "BlackRock",
@@ -1150,34 +462,6 @@
       "published_date": "2026-12-09",
       "source": "adzuna",
       "url": "https://www.adzuna.in/details/5996267978",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5996267859",
-      "title": "Data Engineer - Retail Data Factory, AVP",
-      "employer": "Natwest Group",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-09",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5996267859",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": "INR",
-      "salary_period": "unknown",
-      "salary_is_predicted": null
-    },
-    {
-      "posting_id": "5996267281",
-      "title": "Sr Product Analyst",
-      "employer": "MiQ",
-      "location": "Bangalore, Karnataka",
-      "published_date": "2026-12-09",
-      "source": "adzuna",
-      "url": "https://www.adzuna.in/details/5996267281",
       "salary_min": null,
       "salary_max": null,
       "salary_currency": "INR",
@@ -1197,26 +481,94 @@
       "salary_currency": "INR",
       "salary_period": "unknown",
       "salary_is_predicted": null
+    },
+    {
+      "posting_id": "5930114568",
+      "title": "Senior Data Analyst II",
+      "employer": "RELX INC",
+      "location": "Bangalore, Karnataka",
+      "published_date": "2026-10-16",
+      "source": "adzuna",
+      "url": "https://www.adzuna.in/details/5930114568",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": "INR",
+      "salary_period": "unknown",
+      "salary_is_predicted": null
+    },
+    {
+      "posting_id": "5985833675",
+      "title": "Data Science Analyst - Cigna Healthcare",
+      "employer": "The Cigna Group",
+      "location": "Bangalore, Karnataka",
+      "published_date": "2026-12-02",
+      "source": "adzuna",
+      "url": "https://www.adzuna.in/details/5985833675",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": "INR",
+      "salary_period": "unknown",
+      "salary_is_predicted": null
+    },
+    {
+      "posting_id": "5971231256",
+      "title": "Associate Director, Data, Analytics & AI",
+      "employer": "Zimmer Biomet",
+      "location": "Bangalore, Karnataka",
+      "published_date": "2026-11-19",
+      "source": "adzuna",
+      "url": "https://www.adzuna.in/details/5971231256",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": "INR",
+      "salary_period": "unknown",
+      "salary_is_predicted": null
+    },
+    {
+      "posting_id": "5923970578",
+      "title": "Data Science Lead Analyst - Cigna Healthcare",
+      "employer": "The Cigna Group",
+      "location": "Bangalore, Karnataka",
+      "published_date": "2026-10-12",
+      "source": "adzuna",
+      "url": "https://www.adzuna.in/details/5923970578",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": "INR",
+      "salary_period": "unknown",
+      "salary_is_predicted": null
     }
   ],
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_analyzed": 50,
+    "postings_analyzed": 19,
     "assumptions": [
       "Skills are counted once per posting; spelling variants are merged.",
       "Salaries are annualised and reported in INR.",
-      "Postings were analysed in 2 batches.",
+      "Only 19 postings were found (target 50); findings are directional.",
       "The search plan was reviewed and approved before fetching."
     ]
   },
-  "fetch_attempts": 1,
+  "fetch_attempts": 3,
   "fetch_stats": {
-    "raw_results": 50,
-    "valid_postings": 50,
+    "raw_results": 70,
+    "valid_postings": 70,
     "rejected_postings": 0,
-    "duplicates_removed": 0,
-    "unique_postings": 50
+    "duplicates_removed": 1,
+    "unique_postings": 69,
+    "irrelevant_postings": 50,
+    "relevant_postings": 19,
+    "off_target_titles": [
+      "AI and Machine Learning Engineer",
+      "Data Specialist III",
+      "Sr PMT - AI Tools, International Seller Services",
+      "IT Delivery",
+      "Group Lead Takeda",
+      "Senior Application Solution Developer",
+      "Associate, FP&A",
+      "Sr. Specialist, Data & AI Forward Deployed Engineer"
+    ]
   },
   "status": "briefed",
   "errors": []

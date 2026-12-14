@@ -186,7 +186,8 @@ def test_markdown_renders_fetch_audit():
     assert "| Valid postings | 38 |" in text
     assert "| Rejected (malformed) | 2 |" in text
     assert "| Duplicates removed | 26 |" in text
-    assert "| Unique postings analysed | 12 |" in text
+    assert "| Unique postings seen | 12 |" in text
+    assert "| Relevant postings analysed | 12 |" in text
 
 
 def test_markdown_links_salary_observations_to_postings():

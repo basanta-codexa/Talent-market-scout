@@ -143,8 +143,22 @@ def brief_to_markdown(
         lines.append(f"| Valid postings | {fetch_stats.valid_postings} |")
         lines.append(f"| Rejected (malformed) | {fetch_stats.rejected_postings} |")
         lines.append(f"| Duplicates removed | {fetch_stats.duplicates_removed} |")
-        lines.append(f"| Unique postings analysed | {fetch_stats.unique_postings} |")
+        lines.append(f"| Unique postings seen | {fetch_stats.unique_postings} |")
+        if fetch_stats.irrelevant_postings:
+            lines.append(
+                f"| Off-target removed | {fetch_stats.irrelevant_postings} |"
+            )
+        lines.append(
+            "| Relevant postings analysed | "
+            f"{fetch_stats.relevant_postings or fetch_stats.unique_postings} |"
+        )
         lines.append("")
+        if fetch_stats.off_target_titles:
+            lines.append("Off-target titles removed (sample):")
+            lines.append("")
+            for title in fetch_stats.off_target_titles:
+                lines.append(f"- {title}")
+            lines.append("")
 
     if comp.salary_observations:
         lines.append("### Salary observations (advertised)")

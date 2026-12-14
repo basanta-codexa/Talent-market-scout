@@ -1,4 +1,4 @@
-# Talent Market Scout Agent
+﻿# Talent Market Scout Agent
 
 A human-in-the-loop agent built with LangGraph and LangChain. It takes a hiring request,
 asks for anything it needs, gathers real job postings, and produces a structured market
@@ -7,31 +7,32 @@ role is to hire.
 
 Built for the Joveo Talent Agent technical assessment.
 
-Submission docs: [one-page write-up](WRITEUP.md) · [demo walkthrough](DEMO.md)
+Submission docs: [one-page write-up](WRITEUP.md) Â· [demo walkthrough](DEMO.md)
 
 ## How it works
 
 ```
-intake → clarify → plan → approve plan → fetch → analyze → brief
+intake â†’ clarify â†’ plan â†’ approve plan â†’ fetch â†’ analyze â†’ brief
 ```
 
 Two steps pause for a human:
 
-- **clarify** — if the request is too vague (e.g. `Engineer, Texas`), the agent asks 1–3
+- **clarify** â€” if the request is too vague (e.g. `Engineer, Texas`), the agent asks 1â€“3
   questions. The answers feed the search plan, so they change what is searched rather than
   just being logged.
-- **approve plan** — the proposed queries, location, window and target are shown before any
+- **approve plan** â€” the proposed queries, location, window and target are shown before any
   API quota is spent. They can be edited or approved as-is; a rejection or invalid edit
   re-prompts instead of fetching with an unapproved plan.
 
-Everything after fetching is deterministic: salary annualisation, medians, pay-disclosure
+Fetching keeps an audit trail and drops off-target titles before analysis. Everything after
+fetching is deterministic: relevance filtering, salary annualisation, medians, pay-disclosure
 share, recency, employer counts, deduplication, skill counting, insight confidence and the
 hiring outlook all run in code. The model is used where judgement helps (clarity, planning,
 skill extraction, narrative), and the jobs API is a real tool bound with `bind_tools`. Each
 finding carries the posting IDs behind it, validated against a compact evidence register.
 
 Confidence is computed from verified support: **low** below 3 postings or when a market-wide
-claim cites only one employer, **medium** for 3–9 postings across at least two employers, and
+claim cites only one employer, **medium** for 3â€“9 postings across at least two employers, and
 **high** for 10 or more across at least two employers. The outlook is also rule-based: a thin
 market (fewer than 5 postings) or a stale one (under 30% recent) is *Favourable*; one employer
 holding at least half the postings is *Hard to fill*; otherwise it is *Competitive*.
@@ -48,10 +49,10 @@ copy .env.example .env   # then fill in your keys
 ## Run
 
 ```powershell
-# CLI — clear request runs straight through
+# CLI â€” clear request runs straight through
 python -m talent_scout.demo "Data Analyst, Bangalore"
 
-# CLI — ambiguous request pauses for clarification and plan approval
+# CLI â€” ambiguous request pauses for clarification and plan approval
 python -m talent_scout.demo "Engineer, Texas"
 
 # Web UI (same graph, both pauses in the browser)
@@ -62,13 +63,13 @@ streamlit run app.py
 
 Two completed runs live in [`samples/`](samples/), each as a machine-readable JSON record
 and a recruiter-facing Markdown brief. The JSON includes a compact evidence register and a
-fetch audit (raw, valid, rejected, duplicate and unique counts), so every cited posting ID
-can be checked against the appendix.
+fetch audit (raw, valid, rejected, duplicate, unique and off-target counts), so every cited
+posting ID can be checked against the appendix.
 
 | Run | Request | Result |
 | --- | --- | --- |
-| Clear | `Data Analyst, Bangalore` | No clarification needed. Plan approved, 50 postings, 1 fetch attempt. |
-| Ambiguous | `Engineer, Texas` | 3 questions asked; "Software engineer" and "Austin" answered (seniority left blank). Plan became a Software Engineer search in Austin, Texas. |
+| Clear | `Data Analyst, Bangalore` | No clarification needed. Plan approved; 19 relevant postings kept after off-target filtering. |
+| Ambiguous | `Engineer, Texas` | 2 questions asked; "Software engineer" and "Austin" answered. Plan became a Software Engineer search in Austin, Texas; 25 relevant postings kept. |
 
 Both were executed live against Adzuna and Gemini on 2026-12-14. Provenance and commands are
 in [`samples/README.md`](samples/README.md).
@@ -94,7 +95,7 @@ Each run spends Adzuna quota; existing files are protected unless `--force` is p
 python -m pytest -q
 ```
 
-150 offline tests. No test needs a network call, an API key or an LLM: the model and the
+159 offline tests. No test needs a network call, an API key or an LLM: the model and the
 Adzuna client are faked at the boundaries.
 
 ## Configuration
@@ -115,26 +116,26 @@ Adzuna client are faked at the boundaries.
 ```
 app.py                  # Streamlit UI
 talent_scout/
-├── graph.py            # StateGraph wiring and checkpointer
-├── state.py            # AgentState threaded through every node
-├── nodes.py            # node functions and the two routers
-├── models.py           # Pydantic domain models
-├── settings.py         # env/.env config
-├── llm.py              # provider factory and fallback
-├── intake.py           # clarity assessment
-├── planning.py         # search plan from request + answers
-├── analysis.py         # demand and compensation helpers
-├── skills.py           # skill extraction and variant merging
-├── brief.py            # brief generation
-├── search_agent.py     # model-driven tool calling
-├── report.py           # Markdown renderer
-├── ui.py               # helpers shared by the web UI
-├── demo.py             # interactive CLI runner
-└── tools/jobs_api.py   # Adzuna client exposed as a @tool
+â”œâ”€â”€ graph.py            # StateGraph wiring and checkpointer
+â”œâ”€â”€ state.py            # AgentState threaded through every node
+â”œâ”€â”€ nodes.py            # node functions and the two routers
+â”œâ”€â”€ models.py           # Pydantic domain models
+â”œâ”€â”€ settings.py         # env/.env config
+â”œâ”€â”€ llm.py              # provider factory and fallback
+â”œâ”€â”€ intake.py           # clarity assessment
+â”œâ”€â”€ planning.py         # search plan from request + answers
+â”œâ”€â”€ analysis.py         # demand and compensation helpers
+â”œâ”€â”€ skills.py           # skill extraction and variant merging
+â”œâ”€â”€ brief.py            # brief generation
+â”œâ”€â”€ search_agent.py     # model-driven tool calling
+â”œâ”€â”€ report.py           # Markdown renderer
+â”œâ”€â”€ ui.py               # helpers shared by the web UI
+â”œâ”€â”€ demo.py             # interactive CLI runner
+â””â”€â”€ tools/jobs_api.py   # Adzuna client exposed as a @tool
 
-scripts/generate_samples.py   # live run → JSON + Markdown
+scripts/generate_samples.py   # live run â†’ JSON + Markdown
 samples/                      # two completed runs
-tests/                        # 150 offline tests
+tests/                        # 159 offline tests
 ```
 
 ## Limitations
@@ -144,7 +145,10 @@ tests/                        # 150 offline tests
 - **Salary coverage is uneven.** Salaries are annualised with full-time conventions. Only
   advertised salaries in one known currency feed the medians; predicted salaries and
   unknown-currency figures are excluded and reported separately. The clear sample had 2
-  usable salaries out of 50, so its pay figures are directional.
+  usable salaries out of 19 relevant postings, so its pay figures are directional.
+- **Relevance filtering is deterministic, not perfect.** Off-target titles are removed by a
+  title/description rule, which improves the Texas case a lot but can still miss or drop
+  borderline roles (for example ambiguous "Application Engineer" titles).
 - **Country selection is heuristic.** Common cities, states and countries are recognised;
   anything else falls back to `ADZUNA_COUNTRY`.
 - **In-memory checkpoints.** Paused runs live in process memory and are lost on restart. The
