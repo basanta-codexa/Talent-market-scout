@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <p class="eyebrow">Analysis setup</p>
+      <h1 class="page-title">Review search plan</h1>
+      <p class="page-subtitle">Check the titles and search scope before postings are fetched.</p>
+    </div>
+    <span class="status-badge status-amber">Review required</span>
+  </div>
+</div>
+
+{% if warnings %}
+<div class="alert alert-warning" role="status">
+  <div class="alert-title">Plan needs attention</div>
+  <ul class="alert-list">
+    {% for warning in warnings %}
+    <li>{{ warning }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if form_errors and form_errors.get('form') %}
+<div class="alert alert-danger" role="alert">{{ form_errors.get('form') }}</div>
+{% endif %}
+
+<div class="card card-form">
+  <form method="post" action="/runs/{{ run.thread_id }}/plan" class="stack-form" data-submit-form>
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Proposed search plan</h2>
+        <p class="section-subtitle">You can edit these fields before approving. No job postings are fetched until you approve.</p>
+      </div>
+    </div>
+
+    <div class="field {% if form_errors and form_errors.get('title_variants') %}has-error{% endif %}">
+      <label class="label" for="title_variants">Job title variants</label>
+      <input class="input" id="title_variants" name="title_variants" type="text" required
+             value="{{ form.title_variants }}" placeholder="Data Analyst; Business Analyst">
+      <p class="field-hint">Separate variants with semicolons. The first title is used as the primary role.</p>
+      {% if form_errors and form_errors.get('title_variants') %}<p class="field-error">{{ form_errors.get('title_variants') }}</p>{% endif %}
+    </div>
+
+    <div class="form-grid">
+      <div class="field {% if form_errors and form_errors.get('location') %}has-error{% endif %}">
+        <label class="label" for="location">Location</label>
+        <input class="input" id="location" name="location" type="text" required value="{{ form.location }}">
+        {% if form_errors and form_errors.get('location') %}<p class="field-error">{{ form_errors.get('location') }}</p>{% endif %}
+      </div>
+
+      <div class="field {% if form_errors and form_errors.get('days_back') %}has-error{% endif %}">
+        <label class="label" for="days_back">Look-back period (days)</label>
+        <input class="input" id="days_back" name="days_back" type="number" min="1" max="365" required value="{{ form.days_back }}">
+        {% if form_errors and form_errors.get('days_back') %}<p class="field-error">{{ form_errors.get('days_back') }}</p>{% endif %}
+      </div>
+
+      <div class="field {% if form_errors and form_errors.get('target_postings') %}has-error{% endif %}">
+        <label class="label" for="target_postings">Target postings</label>
+        <input class="input" id="target_postings" name="target_postings" type="number" min="1" max="200" required value="{{ form.target_postings }}">
+        {% if form_errors and form_errors.get('target_postings') %}<p class="field-error">{{ form_errors.get('target_postings') }}</p>{% endif %}
+      </div>
+
+      <div class="field {% if form_errors and form_errors.get('currency') %}has-error{% endif %}">
+        <label class="label" for="currency">Currency</label>
+        <input class="input" id="currency" name="currency" type="text" maxlength="3" value="{{ form.currency }}" placeholder="INR" style="text-transform:uppercase">
+        <p class="field-hint">Optional. Three-letter ISO code.</p>
+        {% if form_errors and form_errors.get('currency') %}<p class="field-error">{{ form_errors.get('currency') }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions form-actions-split">
+      <div class="form-actions-left">
+        <button type="submit" name="action" value="approve" class="btn btn-primary" data-submit-button>
+          <span class="btn-label">Approve and fetch</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <button type="submit" name="action" value="edit_approve" class="btn btn-secondary" data-submit-button>
+          <span class="btn-label">Save changes and approve</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button type="submit" name="action" value="reject" class="btn btn-ghost-danger" data-submit-button data-confirm="Reject this plan? The agent will ask you to review again.">
+        <span class="btn-label">Reject plan</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-muted">
+  <div class="muted-note">
+    <strong>What happens next.</strong> After approval, the agent fetches live postings, removes off-target results, analyses demand and compensation, and generates the market brief.
+  </div>
+</div>
+{% endblock %}

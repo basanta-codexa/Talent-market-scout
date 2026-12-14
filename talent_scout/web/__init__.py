@@ -1,0 +1,1 @@
+"""Minimal web interface for the Talent Market Scout."""

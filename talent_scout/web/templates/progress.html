@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <p class="eyebrow">Analysis</p>
+      <h1 class="page-title">Market analysis</h1>
+      <p class="page-subtitle">The analysis is running. This page updates when the next confirmed step is available.</p>
+    </div>
+    <span class="status-badge status-neutral">In progress</span>
+  </div>
+</div>
+
+<div class="card">
+  <ol class="progress-list">
+    <li class="progress-item is-done"><span class="progress-dot"></span><span>Request received</span></li>
+    <li class="progress-item is-active"><span class="progress-dot"></span><span>Analysis in progress</span></li>
+    <li class="progress-item"><span class="progress-dot"></span><span>Market brief ready</span></li>
+  </ol>
+  <p class="muted" style="margin-top:16px;">This view shows confirmed run status only. It does not estimate completion time.</p>
+</div>
+{% endblock %}

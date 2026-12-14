@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1 class="page-title">Analysis history</h1>
+      <p class="page-subtitle">Runs kept in memory for this server session.</p>
+    </div>
+    <a class="btn btn-primary" href="/">New analysis</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if runs %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+        <tr>
+          <td>{{ run.request.role }}</td>
+          <td>{{ run.request.location }}</td>
+          <td>
+            {% if run.status == 'completed' %}
+              <span class="status-badge status-green">Completed</span>
+            {% elif run.status == 'clarification_required' %}
+              <span class="status-badge status-amber">Input required</span>
+            {% elif run.status == 'plan_approval_required' %}
+              <span class="status-badge status-amber">Review required</span>
+            {% else %}
+              <span class="status-badge status-red">Failed</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ run.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+          <td><a class="link-button" href="/runs/{{ run.thread_id }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">No analyses yet</p>
+    <p class="empty-text">Completed and in-progress runs will appear here while the server is running.</p>
+    <div style="margin-top:16px;"><a class="btn btn-primary" href="/">Start a new analysis</a></div>
+  </div>
+  {% endif %}
+</div>
+
+<p class="footnote">History is stored in process memory and is cleared when the server restarts.</p>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <p class="eyebrow">Analysis setup</p>
+      <h1 class="page-title">Clarify the hiring request</h1>
+      <p class="page-subtitle">A few details will help narrow the job search.</p>
+    </div>
+    <span class="status-badge status-amber">Input required</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="run-context">
+    <div class="run-context-item">
+      <span class="run-context-label">Request</span>
+      <span class="run-context-value">{{ run.request.role }} in {{ run.request.location }}</span>
+    </div>
+    <div class="run-context-item">
+      <span class="run-context-label">Run ID</span>
+      <span class="run-context-value mono">{{ run.thread_id[:8] }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="card card-form">
+  <form method="post" action="/runs/{{ run.thread_id }}/clarification" class="stack-form" data-submit-form>
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Clarification questions</h2>
+        <p class="section-subtitle">Answer what you can. Blank answers will be recorded as not provided.</p>
+      </div>
+    </div>
+
+    <div class="question-list">
+      {% for q in questions %}
+      <div class="field">
+        <label class="label" for="answer_{{ loop.index0 }}">{{ loop.index }}. {{ q.label }}</label>
+        <input class="input" id="answer_{{ loop.index0 }}" name="answer_{{ loop.index0 }}" type="text"
+               autocomplete="off" placeholder="Your answer">
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-submit-button>
+        <span class="btn-label">Submit answers</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+      <a class="btn btn-secondary" href="/">Start over</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

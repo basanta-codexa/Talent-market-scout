@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <p class="eyebrow">Market analysis</p>
+  <h1 class="page-title">New market analysis</h1>
+  <p class="page-subtitle">Understand hiring demand, compensation and in-demand skills for a role and location.</p>
+</div>
+
+<div class="card card-form">
+  <form method="post" action="/runs" class="stack-form" data-submit-form>
+    {% if errors.get('form') %}
+    <div class="alert alert-danger" role="alert">{{ errors.get('form') }}</div>
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="field {% if errors.get('role') %}has-error{% endif %}">
+        <label class="label" for="role">Job title <span class="req">*</span></label>
+        <input class="input" id="role" name="role" type="text" required maxlength="120"
+               placeholder="e.g. Data Analyst" value="{{ form.get('role', '') }}" autocomplete="off">
+        {% if errors.get('role') %}<p class="field-error">{{ errors.get('role') }}</p>{% endif %}
+      </div>
+
+      <div class="field {% if errors.get('location') %}has-error{% endif %}">
+        <label class="label" for="location">Location <span class="req">*</span></label>
+        <input class="input" id="location" name="location" type="text" required maxlength="120"
+               placeholder="e.g. Bangalore, India" value="{{ form.get('location', '') }}" autocomplete="off">
+        {% if errors.get('location') %}<p class="field-error">{{ errors.get('location') }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-submit-button>
+        <span class="btn-label">Generate market brief</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+      <p class="form-note">The agent may ask a few clarifying questions before searching.</p>
+    </div>
+  </form>
+</div>
+
+<div class="info-row">
+  <div class="info-item">
+    <span class="info-dot"></span>
+    <span>Real job postings from Adzuna</span>
+  </div>
+  <div class="info-item">
+    <span class="info-dot"></span>
+    <span>Human review before any search runs</span>
+  </div>
+  <div class="info-item">
+    <span class="info-dot"></span>
+    <span>Evidence-linked findings</span>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <p class="eyebrow">Analysis</p>
+      <h1 class="page-title">Analysis could not be completed</h1>
+      <p class="page-subtitle">The run did not produce a market brief.</p>
+    </div>
+    <span class="status-badge status-red">Failed</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="alert alert-danger" role="alert">
+    <div class="alert-title">Something went wrong</div>
+    <p>{{ error or "An unexpected error occurred." }}</p>
+  </div>
+
+  {% if run and run.state and run.state.get('errors') %}
+  <div class="notes-block" style="margin-top:16px;">
+    <h3 class="notes-title">Details</h3>
+    <ul class="plain-list plain-list-warn">
+      {% for err in run.state.get('errors', []) %}
+      <li>{{ err }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="form-actions" style="margin-top:20px;">
+    <a class="btn btn-primary" href="/">Start a new analysis</a>
+    <a class="btn btn-secondary" href="/runs/history">View history</a>
+  </div>
+</div>
+{% endblock %}

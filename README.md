@@ -55,7 +55,11 @@ python -m talent_scout.demo "Data Analyst, Bangalore"
 # CLI â€” ambiguous request pauses for clarification and plan approval
 python -m talent_scout.demo "Engineer, Texas"
 
-# Web UI (same graph, both pauses in the browser)
+# Web UI (recommended)
+python -m talent_scout.web
+# then open http://127.0.0.1:8000
+
+# Legacy Streamlit UI (same graph)
 streamlit run app.py
 ```
 

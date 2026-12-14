@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <p class="eyebrow">Market brief</p>
+      <h1 class="page-title">{{ search_plan.title_variants[0] if search_plan and search_plan.title_variants else run.request.role }} in {{ search_plan.location if search_plan else run.request.location }}</h1>
+      <p class="page-subtitle">Evidence-backed view of demand, compensation and hiring signals.</p>
+    </div>
+    <div class="page-header-actions">
+      <span class="status-badge status-green">Completed</span>
+      <a class="btn btn-secondary btn-small" href="/runs/{{ run.thread_id }}/download.json">Download JSON</a>
+      <a class="btn btn-secondary btn-small" href="/runs/{{ run.thread_id }}/download.md">Download Markdown</a>
+      <a class="btn btn-primary btn-small" href="/">Run another analysis</a>
+    </div>
+  </div>
+</div>
+
+<div class="card meta-card">
+  <div class="meta-grid">
+    <div class="meta-item">
+      <span class="meta-label">Generated</span>
+      <span class="meta-value">{{ run.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Relevant postings analysed</span>
+      <span class="meta-value">{{ analysis.postings_analyzed }}</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Search period</span>
+      <span class="meta-value">Last {{ search_plan.days_back }} days</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Data source</span>
+      <span class="meta-value">Adzuna job postings</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Run mode</span>
+      <span class="meta-value">
+        {% if fetch_stats and fetch_stats.raw_results > 0 %}
+          Live data
+        {% else %}
+          No live postings retrieved
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Summary</h2>
+    </div>
+  </div>
+  <p class="summary-text">{{ brief.summary }}</p>
+</div>
+
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-label">Relevant postings</div>
+    <div class="metric-value">{{ analysis.postings_analyzed }}</div>
+    <div class="metric-note">
+      {% if fetch_stats %}
+        {{ fetch_stats.unique_postings }} unique seen, {{ fetch_stats.irrelevant_postings }} off-target removed
+      {% else %}
+        From current run
+      {% endif %}
+    </div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Median advertised salary</div>
+    <div class="metric-value">
+      {% if compensation.median is not none %}
+        {{ compensation.currency or '' }} {{ "{:,.0f}".format(compensation.median) }}
+      {% else %}
+        Not available
+      {% endif %}
+    </div>
+    <div class="metric-note">
+      {% if compensation.median is not none %}
+        Annualised{% if compensation.period and compensation.period.value != 'year' %} from {{ compensation.period.value }}ly{% endif %}
+      {% else %}
+        No usable employer-disclosed salary
+      {% endif %}
+    </div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Salary disclosure</div>
+    <div class="metric-value">{{ "{:.0%}".format(compensation.disclosed_share) }}</div>
+    <div class="metric-note">{{ compensation.sample_size }} usable salary observation{{ 's' if compensation.sample_size != 1 else '' }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Hiring employers</div>
+    <div class="metric-value">{{ demand.distinct_employers }}</div>
+    <div class="metric-note">{{ demand.recent_postings }} posting{{ 's' if demand.recent_postings != 1 else '' }} in the recent window</div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Compensation</h2>
+        <p class="section-subtitle">Employer-disclosed salaries only. Predicted estimates are excluded.</p>
+      </div>
+    </div>
+
+    {% if compensation.median is not none %}
+    <div class="salary-range">
+      <div class="salary-range-labels">
+        <div>
+          <span class="salary-label">P25</span>
+          <span class="salary-number">{{ compensation.currency or '' }} {{ "{:,.0f}".format(compensation.p25) }}</span>
+        </div>
+        <div class="salary-mid">
+          <span class="salary-label">Median</span>
+          <span class="salary-number">{{ compensation.currency or '' }} {{ "{:,.0f}".format(compensation.median) }}</span>
+        </div>
+        <div class="salary-right">
+          <span class="salary-label">P75</span>
+          <span class="salary-number">{{ compensation.currency or '' }} {{ "{:,.0f}".format(compensation.p75) }}</span>
+        </div>
+      </div>
+      <div class="range-bar" aria-hidden="true">
+        <div class="range-bar-fill"></div>
+        <span class="range-marker" style="left:10%"></span>
+        <span class="range-marker range-marker-mid" style="left:50%"></span>
+        <span class="range-marker" style="left:90%"></span>
+      </div>
+      <div class="range-bar-axis">
+        <span>P25</span><span>Median</span><span>P75</span>
+      </div>
+    </div>
+    <div class="salary-meta">
+      <span>Currency: {{ compensation.currency or 'Not specified' }}</span>
+      <span>Period: Annualised ({{ compensation.period.value }})</span>
+      <span>Usable observations: {{ compensation.sample_size }}</span>
+      <span>Predicted salaries excluded: {{ compensation.predicted_sample_size }}</span>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p class="empty-title">Salary data not available</p>
+      <p class="empty-text">Not enough employer-disclosed salary observations were available to calculate a reliable range.</p>
+    </div>
+    {% endif %}
+
+    {% if compensation.salary_observations %}
+    <details class="details-block">
+      <summary>Salary observations ({{ compensation.salary_observations|length }})</summary>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Posting ID</th><th>Annualised salary</th><th>Currency</th><th>Source period</th></tr>
+          </thead>
+          <tbody>
+            {% for obs in compensation.salary_observations %}
+            <tr>
+              <td class="mono">{{ obs.posting_id }}</td>
+              <td>{{ "{:,.0f}".format(obs.annual_salary) }}</td>
+              <td>{{ obs.currency }}</td>
+              <td>{{ obs.period.value }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Hiring outlook</h2>
+        <p class="section-subtitle">Based on observed posting activity, not candidate supply.</p>
+      </div>
+    </div>
+    <div class="outlook-block">
+      <span class="outlook-label outlook-{{ brief.hiring_outlook.value|lower|replace(' ', '-') }}">{{ brief.hiring_outlook.value }}</span>
+      <p class="outlook-reason">{{ brief.outlook_reason }}</p>
+    </div>
+    <div class="evidence-inline">
+      <span class="evidence-inline-label">Supporting evidence</span>
+      <span class="evidence-inline-value">{{ brief.outlook_evidence_ids|length }} posting{{ 's' if brief.outlook_evidence_ids|length != 1 else '' }}</span>
+      {% if brief.outlook_evidence_ids %}
+      <button type="button" class="link-button" data-evidence-open="outlook">View evidence</button>
+      {% endif %}
+    </div>
+    <p class="caveat-text">This outlook reflects posting patterns in the fetched sample. It does not directly measure available candidate supply.</p>
+  </section>
+</div>
+
+<div class="content-grid">
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Most requested skills</h2>
+        <p class="section-subtitle">Counted once per posting. Based on available posting text.</p>
+      </div>
+    </div>
+    {% if skills %}
+    <div class="skill-list">
+      {% for row in skills[:10] %}
+      <div class="skill-row">
+        <div class="skill-name">{{ row.skill.skill }}</div>
+        <div class="skill-bar-track" aria-hidden="true">
+          <div class="skill-bar-fill" style="width: {{ row.pct if max_skill_count else 0 }}%"></div>
+        </div>
+        <div class="skill-count">{{ row.skill.count }}</div>
+        <div class="skill-pct">{{ "{:.0f}%".format(row.pct) }}</div>
+        <div class="skill-action">
+          {% if row.skill.posting_ids %}
+          <button type="button" class="link-button" data-evidence-open="skill-{{ loop.index0 }}">Evidence</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p class="empty-title">No skills extracted</p>
+      <p class="empty-text">Skills could not be extracted from the available posting text.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Top employers</h2>
+        <p class="section-subtitle">Employers appearing most often in relevant postings.</p>
+      </div>
+    </div>
+    {% if employers %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Employer</th><th>Postings</th><th>Share</th></tr>
+        </thead>
+        <tbody>
+          {% for row in employers %}
+          <tr>
+            <td>{{ row.employer.employer }}</td>
+            <td>{{ row.employer.count }}</td>
+            <td>{{ "{:.0f}%".format(row.pct) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p class="empty-title">No employer data</p>
+      <p class="empty-text">No employer names were available in the fetched postings.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Key insights</h2>
+      <p class="section-subtitle">Each insight is tied to supporting postings.</p>
+    </div>
+  </div>
+  <div class="insight-list">
+    {% for card in insight_cards %}
+    <article class="insight-item">
+      <div class="insight-top">
+        <span class="confidence-badge confidence-{{ card.insight.confidence.value }}">{{ card.insight.confidence.value|capitalize }} confidence</span>
+        <span class="insight-support">{{ card.insight.supporting_postings }} supporting posting{{ 's' if card.insight.supporting_postings != 1 else '' }}</span>
+      </div>
+      <p class="insight-statement">{{ card.insight.statement }}</p>
+      <button type="button" class="link-button" data-evidence-open="insight-{{ card.index }}">View evidence ({{ card.insight.evidence_ids|length }})</button>
+    </article>
+    {% endfor %}
+    {% if not insight_cards %}
+    <div class="empty-state">
+      <p class="empty-title">No insights generated</p>
+      <p class="empty-text">The run did not produce insight statements.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Recommendations</h2>
+    </div>
+  </div>
+  <div class="recommendations-grid">
+    <div class="recommendation-item">
+      <div class="recommendation-label">Suggested title</div>
+      <div class="recommendation-value">{{ brief.recommendations.suggested_title }}</div>
+    </div>
+    <div class="recommendation-item">
+      <div class="recommendation-label">Suggested salary band</div>
+      <div class="recommendation-value">{{ brief.recommendations.salary_band }}</div>
+    </div>
+    <div class="recommendation-item">
+      <div class="recommendation-label">Skills to screen for</div>
+      <div class="recommendation-value">
+        {% if brief.recommendations.top_skills %}
+          {{ brief.recommendations.top_skills|join(', ') }}
+        {% else %}
+          Not available
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<details class="card details-block details-block-card">
+  <summary class="details-summary">Run notes and limitations</summary>
+  <div class="details-content">
+    <div class="notes-grid">
+      <div class="notes-block">
+        <h3 class="notes-title">Clarifications</h3>
+        {% if clarifications %}
+        <dl class="qa-list">
+          {% for c in clarifications %}
+          <dt>{{ c.question }}</dt>
+          <dd>{{ c.answer or '(no answer provided)' }}</dd>
+          {% endfor %}
+        </dl>
+        {% else %}
+        <p class="muted">No clarification was needed.</p>
+        {% endif %}
+      </div>
+
+      <div class="notes-block">
+        <h3 class="notes-title">Search plan used</h3>
+        {% if search_plan %}
+        <ul class="plain-list">
+          <li><strong>Titles:</strong> {{ search_plan.title_variants|join('; ') }}</li>
+          <li><strong>Location:</strong> {{ search_plan.location }}</li>
+          <li><strong>Look-back:</strong> {{ search_plan.days_back }} days</li>
+          <li><strong>Target postings:</strong> {{ search_plan.target_postings }}</li>
+          <li><strong>Currency:</strong> {{ search_plan.currency or 'Not specified' }}</li>
+        </ul>
+        {% endif %}
+      </div>
+
+      <div class="notes-block">
+        <h3 class="notes-title">Fetch audit</h3>
+        {% if fetch_stats %}
+        <ul class="plain-list">
+          <li><strong>Raw results:</strong> {{ fetch_stats.raw_results }}</li>
+          <li><strong>Valid postings:</strong> {{ fetch_stats.valid_postings }}</li>
+          <li><strong>Rejected (malformed):</strong> {{ fetch_stats.rejected_postings }}</li>
+          <li><strong>Duplicates removed:</strong> {{ fetch_stats.duplicates_removed }}</li>
+          <li><strong>Unique postings seen:</strong> {{ fetch_stats.unique_postings }}</li>
+          <li><strong>Off-target removed:</strong> {{ fetch_stats.irrelevant_postings }}</li>
+          <li><strong>Relevant analysed:</strong> {{ fetch_stats.relevant_postings }}</li>
+        </ul>
+        {% else %}
+        <p class="muted">No fetch audit available.</p>
+        {% endif %}
+      </div>
+
+      <div class="notes-block">
+        <h3 class="notes-title">Assumptions and limits</h3>
+        {% if brief.run_notes.assumptions %}
+        <ul class="plain-list">
+          {% for assumption in brief.run_notes.assumptions %}
+          <li>{{ assumption }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No assumptions recorded.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if errors %}
+    <div class="notes-block notes-block-full">
+      <h3 class="notes-title">Run warnings</h3>
+      <ul class="plain-list plain-list-warn">
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</details>
+
+<!-- Evidence drawer -->
+<div class="drawer" id="evidence-drawer" aria-hidden="true">
+  <div class="drawer-backdrop" data-evidence-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Evidence</p>
+        <h2 class="drawer-title" id="drawer-title">Supporting postings</h2>
+        <p class="drawer-subtitle" id="drawer-subtitle"></p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-small" data-evidence-close>Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<script type="application/json" id="evidence-data">
+{
+  "outlook": {
+    "title": "Hiring outlook evidence",
+    "subtitle": "Postings supporting the outlook assessment",
+    "ids": {{ brief.outlook_evidence_ids | tojson }}
+  },
+  "insights": [
+    {% for card in insight_cards %}
+    {
+      "title": "Insight evidence",
+      "subtitle": {{ card.insight.statement | tojson }},
+      "ids": {{ card.insight.evidence_ids | tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ],
+  "skills": [
+    {% for row in skills[:10] %}
+    {
+      "title": "Skill evidence: {{ row.skill.skill }}",
+      "subtitle": "{{ row.skill.count }} posting(s) mention this skill",
+      "ids": {{ row.skill.posting_ids[:10] | tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ],
+  "postings": {
+    {% for item in evidence %}
+    {{ item.posting_id | tojson }}: {
+      "posting_id": {{ item.posting_id | tojson }},
+      "title": {{ item.title | tojson }},
+      "employer": {{ (item.employer or "") | tojson }},
+      "location": {{ (item.location or "") | tojson }},
+      "published_date": {{ (item.published_date.isoformat() if item.published_date else "") | tojson }},
+      "source": {{ (item.source or "") | tojson }},
+      "url": {{ (item.url or "") | tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  }
+}
+</script>
+{% endblock %}
